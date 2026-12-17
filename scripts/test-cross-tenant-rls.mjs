@@ -1,8 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
+import { remoteTestConfig } from "./remote-test-config.mjs";
 
-const URL = "https://aezjxrqdydrcldkbegsc.supabase.co";
-const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlemp4cnFkeWRyY2xka2JlZ3NjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwNTIwMDIsImV4cCI6MjA5OTYyODAwMn0.4P2Arw2RW6lEdXmQrN-EWx36_9DhEugxg-rc7uSxv4E";
-const PASS = "Test1234!";
+const { url: URL, anonKey: ANON, password: PASS } = remoteTestConfig();
 
 function client() {
   return createClient(URL, ANON);
@@ -37,7 +36,7 @@ async function expectNoRowsAffected(label, promiseFactory) {
   console.log(`OK (correctement bloqué par RLS, 0 ligne): ${label}`);
 }
 
-const MC_ID = "00000000-0000-0000-0000-000000000002"; // appartient à l'établissement "École Test SMTP"
+const MC_ID = "00000000-0000-0000-0000-000000000002";
 const AUTRE_ETABLISSEMENT_CLASSE_ID = "1fc4da6b-27a5-48b3-be54-4dcd1b3924ae";
 
 const direction = client();

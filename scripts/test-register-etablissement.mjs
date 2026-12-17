@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
+import { remoteTestConfig } from "./remote-test-config.mjs";
 
-const URL = "https://aezjxrqdydrcldkbegsc.supabase.co";
-const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlemp4cnFkeWRyY2xka2JlZ3NjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwNTIwMDIsImV4cCI6MjA5OTYyODAwMn0.4P2Arw2RW6lEdXmQrN-EWx36_9DhEugxg-rc7uSxv4E";
+const { url: URL, anonKey: ANON, password: PASS } = remoteTestConfig();
 
 function client() {
   return createClient(URL, ANON);
@@ -51,7 +51,7 @@ if (!resultat.etablissementId || resultat.directionEmail !== emailJetable) {
 // preuve que la fonction a bien contourné RLS côté serveur uniquement).
 const direction = client();
 await must("connexion direction pré-existante (pour lecture de contrôle)", () =>
-  direction.auth.signInWithPassword({ email: "direction@ecole-test.fr", password: "Test1234!" }),
+  direction.auth.signInWithPassword({ email: "direction@ecole-test.fr", password: PASS }),
 );
 const { data: autreEtablissement } = await direction
   .from("profiles")

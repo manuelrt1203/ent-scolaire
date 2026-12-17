@@ -3,11 +3,9 @@
 // Supabase : l'élève concerné (ou son parent) peut joindre un justificatif,
 // un autre élève ne peut ni écrire la colonne ni lire le fichier.
 import { createClient } from "@supabase/supabase-js";
+import { remoteTestConfig } from "./remote-test-config.mjs";
 
-const URL = "https://aezjxrqdydrcldkbegsc.supabase.co";
-const ANON =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlemp4cnFkeWRyY2xka2JlZ3NjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwNTIwMDIsImV4cCI6MjA5OTYyODAwMn0.4P2Arw2RW6lEdXmQrN-EWx36_9DhEugxg-rc7uSxv4E";
-const PASS = "Test1234!";
+const { url: URL, anonKey: ANON, password: PASS } = remoteTestConfig();
 
 function client() {
   return createClient(URL, ANON);

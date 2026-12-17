@@ -36,7 +36,7 @@ cd apps/mobile && npx expo start   # lance l'app mobile en dev (élève/parent),
 Les variables d'environnement Supabase sont dans `apps/desktop/.env` et
 `apps/mobile/.env` (voir `.env.example` à la racine pour les valeurs).
 
-## Comptes de test (mot de passe : `Test1234!`)
+## Comptes de test
 
 | Rôle | Email |
 |---|---|
@@ -52,13 +52,19 @@ Voir `supabase/seed.sql` pour le détail des données de référence
 ## Vérification du cycle de notes
 
 ```bash
+ENT_ALLOW_REMOTE_TESTS=1 \
+ENT_TEST_SUPABASE_URL='https://projet-de-test.supabase.co' \
+ENT_TEST_SUPABASE_ANON_KEY='cle-anon-du-projet-de-test' \
+ENT_TEST_SUPABASE_PASSWORD='mot-de-passe-des-comptes-de-test' \
 npm run test:workflow
 ```
 
-Exerce le cycle complet (saisie → soumission → validation → publication)
-contre le projet Supabase réel, avec des vérifications RLS négatives
-(un professeur ne peut pas modifier une note soumise, un parent ne voit pas
-les notes d'un autre enfant, etc.).
+Les scripts de sécurité distants (`test:workflow`, `test-cross-tenant-rls.mjs`,
+`test-invitations.mjs`, `test-notifications.mjs`, `test-ressources.mjs`,
+`test-m6-modules.mjs`, `test-justificatif-absence.mjs` et
+`test-register-etablissement.mjs`) exigent tous cette configuration explicite.
+Ils créent ou modifient des données; utilise exclusivement un projet Supabase
+jetable, jamais celui de production.
 
 ## État d'avancement
 
