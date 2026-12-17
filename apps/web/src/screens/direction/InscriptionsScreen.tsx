@@ -178,7 +178,7 @@ export function InscriptionsScreen() {
   async function chargerBulletin(
     inscription: Awaited<ReturnType<typeof getInscriptions>>[number],
     periode: NonNullable<typeof periodeBulletin>,
-    etablissementNom: string,
+    etablissement: Awaited<ReturnType<typeof getEtablissement>> | null,
     inclureDecision = true,
   ): Promise<BulletinHtmlInput> {
     const [lignes, details, decisionConseil] = await Promise.all([
@@ -191,7 +191,8 @@ export function InscriptionsScreen() {
     );
     const matieres = new Set(detailsClasse.map((note) => note.releves_notes?.matiere_classe_id));
     return {
-      etablissementNom,
+      etablissementNom: etablissement?.nom ?? "",
+      presentationLycee: etablissement,
       eleveNom: inscription.profiles?.nom ?? "",
       elevePrenom: inscription.profiles?.prenom ?? "",
       periodeNom: periode.nom,
@@ -218,7 +219,7 @@ export function InscriptionsScreen() {
     if (!profile || !periodeBulletin || impressionEnCours || periodeBulletin.annee_scolaire_id !== inscription.annee_scolaire_id) return;
     await preparerDocument(() => imprimerBulletin(async () => {
       const etablissement = await getEtablissement(client, profile.etablissement_id);
-      const bulletin = await chargerBulletin(inscription, periodeBulletin, etablissement.nom);
+      const bulletin = await chargerBulletin(inscription, periodeBulletin, etablissement);
       if (!bulletin.lignes.some(({ moyenne }) => moyenne != null)) throw new Error("Aucune note publiée pour cet élève sur cette période.");
       return buildBulletinHtml(bulletin);
     }));
@@ -241,7 +242,7 @@ export function InscriptionsScreen() {
       const bulletins: BulletinHtmlInput[] = [];
       for (let debut = 0; debut < inscriptions.length; debut += 5) {
         const lot = await Promise.all(inscriptions.slice(debut, debut + 5).map((inscription) =>
-          chargerBulletin(inscription, periodeBulletin, etablissement?.nom ?? "", format === "impression")));
+          chargerBulletin(inscription, periodeBulletin, etablissement, format === "impression")));
         bulletins.push(...lot.filter((bulletin) => bulletin.lignes.some((ligne) => ligne.moyenne != null)));
       }
       if (!bulletins.length) throw new Error("Aucune note publiée pour cette classe sur cette période.");

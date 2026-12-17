@@ -360,6 +360,9 @@ export type Database = {
         Row: {
           academie: string | null
           adresse: string | null
+          bulletin_lycee_afficher_evaluations: boolean
+          bulletin_lycee_titre: string | null
+          bulletin_lycee_visa: string | null
           created_at: string
           fuseau_calendrier: string | null
           id: string
@@ -371,6 +374,9 @@ export type Database = {
         Insert: {
           academie?: string | null
           adresse?: string | null
+          bulletin_lycee_afficher_evaluations?: boolean
+          bulletin_lycee_titre?: string | null
+          bulletin_lycee_visa?: string | null
           created_at?: string
           fuseau_calendrier?: string | null
           id?: string
@@ -382,6 +388,9 @@ export type Database = {
         Update: {
           academie?: string | null
           adresse?: string | null
+          bulletin_lycee_afficher_evaluations?: boolean
+          bulletin_lycee_titre?: string | null
+          bulletin_lycee_visa?: string | null
           created_at?: string
           fuseau_calendrier?: string | null
           id?: string

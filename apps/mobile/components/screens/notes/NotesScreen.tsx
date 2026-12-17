@@ -52,6 +52,7 @@ export function NotesScreen() {
       const periode = periodesQuery.data?.find((p) => p.id === periodeId);
       const html = buildBulletinHtml({
         etablissementNom: etablissement?.nom ?? "",
+        presentationLycee: etablissement,
         eleveNom: eleveProfile?.nom ?? "",
         elevePrenom: eleveProfile?.prenom ?? "",
         details,

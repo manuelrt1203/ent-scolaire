@@ -3,8 +3,13 @@ import type { Tables } from "../types/database.types";
 import { CYCLE_LABELS, libelleClasse } from "./classe";
 import { formatMoyenne } from "./moyenne";
 
+export type PresentationBulletinLycee = Pick<Tables<"etablissements">,
+  "bulletin_lycee_afficher_evaluations" | "bulletin_lycee_titre" | "bulletin_lycee_visa"
+>;
+
 export interface BulletinHtmlInput {
   etablissementNom: string;
+  presentationLycee?: PresentationBulletinLycee | null;
   eleveNom: string;
   elevePrenom: string;
   decisionConseil?: string | null;
@@ -56,7 +61,11 @@ function buildBulletinSection(input: BulletinHtmlInput): string {
     evaluations.set(id, notes);
   }
   const lycee = classe ? classe.cycle === "lycee" : evaluations.size > 0;
+  const presentation = lycee ? input.presentationLycee : null;
+  const afficherEvaluations = lycee && (presentation?.bulletin_lycee_afficher_evaluations ?? true);
+  const visa = lycee ? presentation?.bulletin_lycee_visa ?? "Visa de la direction" : "";
   const cycle = classe?.cycle ? CYCLE_LABELS[classe.cycle] : lycee ? CYCLE_LABELS.lycee : null;
+  const titre = presentation?.bulletin_lycee_titre ?? (cycle ? `Bulletin scolaire — ${cycle}` : "Bulletin scolaire");
   const identiteClasse = [
     libelleClasse(classe),
     input.periodeNom,
@@ -70,7 +79,7 @@ function buildBulletinSection(input: BulletinHtmlInput): string {
     const moyenneDevoirs = devoirs.every((note) => note != null)
       ? devoirs.reduce<number>((somme, note) => somme + (note ?? 0), 0) / devoirs.length
       : null;
-    const notes = lycee
+    const notes = afficherEvaluations
       ? [...devoirs, moyenneDevoirs, detail?.composition]
           .map((note) => `<td class="centre">${afficherNote(note)}</td>`).join("")
       : "";
@@ -89,7 +98,7 @@ function buildBulletinSection(input: BulletinHtmlInput): string {
 
   return `
       <article class="bulletin">
-        <h1>Bulletin scolaire${cycle ? ` — ${cycle}` : ""}</h1>
+        <h1>${echapper(titre)}</h1>
         <div class="etablissement">${echapper(input.etablissementNom)}</div>
         <div class="identite">
           <strong>${echapper(input.elevePrenom)} ${echapper(input.eleveNom)}</strong><br />
@@ -99,7 +108,7 @@ function buildBulletinSection(input: BulletinHtmlInput): string {
           <thead>
             <tr>
               <th>Matière</th>
-              ${lycee ? '<th class="centre">Devoir 1</th><th class="centre">Devoir 2</th><th class="centre">Devoir départemental</th><th class="centre">Moy. des devoirs</th><th class="centre">Composition</th>' : ""}
+              ${afficherEvaluations ? '<th class="centre">Devoir 1</th><th class="centre">Devoir 2</th><th class="centre">Devoir départemental</th><th class="centre">Moy. des devoirs</th><th class="centre">Composition</th>' : ""}
               <th class="centre">Coefficient</th>
               <th class="centre">Moyenne</th>
               ${lycee ? '<th class="centre">Points</th>' : ""}
@@ -115,7 +124,7 @@ function buildBulletinSection(input: BulletinHtmlInput): string {
           <h2>Décision du conseil de classe</h2>
           <p>${echapper(input.decisionConseil)}</p>
         </section>` : ""}
-        ${lycee ? '<p class="visa">Visa de la direction</p>' : ""}
+        ${visa ? `<p class="visa">${echapper(visa)}</p>` : ""}
       </article>`;
 }
 

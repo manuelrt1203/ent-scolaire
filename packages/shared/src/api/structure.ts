@@ -1,3 +1,4 @@
+import type { PresentationBulletinLycee } from "../domain/bulletinHtml";
 import type { PaysCalendrier } from "../domain/calendrierLocal";
 import type { EntSupabaseClient } from "../supabase/createClient";
 import type { Enums, Tables, TablesInsert, TablesUpdate } from "../types/database.types";
@@ -12,6 +13,17 @@ export type Role = Enums<"role_utilisateur">;
 
 export async function getEtablissement(client: EntSupabaseClient, etablissementId: string) {
   const { data, error } = await client.from("etablissements").select("*").eq("id", etablissementId).single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updatePresentationBulletinLycee(
+  client: EntSupabaseClient,
+  etablissementId: string,
+  presentation: PresentationBulletinLycee,
+) {
+  const { data, error } = await client.from("etablissements").update(presentation)
+    .eq("id", etablissementId).select().single();
   if (error) throw error;
   return data;
 }

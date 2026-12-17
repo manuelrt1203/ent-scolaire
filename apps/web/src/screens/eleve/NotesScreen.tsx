@@ -50,6 +50,7 @@ export function NotesScreen() {
         ]);
         return buildBulletinHtml({
           etablissementNom: etablissement?.nom ?? "",
+          presentationLycee: etablissement,
           eleveNom: eleveProfile?.nom ?? "",
           elevePrenom: eleveProfile?.prenom ?? "",
           details,

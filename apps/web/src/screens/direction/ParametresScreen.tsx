@@ -1,3 +1,4 @@
+import { PresentationBulletinLycee } from "./PresentationBulletinLycee";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -109,6 +110,8 @@ export function ParametresScreen() {
           </div>
         </form>
       </Card>
+
+      {etablissementQuery.data && <PresentationBulletinLycee key={etablissementQuery.data.id} etablissement={etablissementQuery.data} />}
 
       <h2 className="mb-2 text-sm font-semibold text-slate-900">Conservation des données (RGPD)</h2>
 
