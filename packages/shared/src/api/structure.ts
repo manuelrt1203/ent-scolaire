@@ -180,9 +180,10 @@ export async function deleteAffectation(client: EntSupabaseClient, id: string) {
   if (error) throw error;
 }
 
-export async function getInscriptions(client: EntSupabaseClient, classeId?: string) {
+export async function getInscriptions(client: EntSupabaseClient, classeId?: string, anneeId?: string) {
   let query = client.from("inscriptions").select("*, profiles(nom, prenom, email)");
   if (classeId) query = query.eq("classe_id", classeId);
+  if (anneeId) query = query.eq("annee_scolaire_id", anneeId);
   const { data, error } = await query;
   if (error) throw error;
   return data;
@@ -211,6 +212,16 @@ export async function updateInscription(client: EntSupabaseClient, id: string, i
   const { data, error } = await client.from("inscriptions").update(inscription).eq("id", id).select().single();
   if (error) throw error;
   return data;
+}
+
+export async function changerClasseInscription(client: EntSupabaseClient, inscriptionId: string, classeId: string) {
+  const { error } = await client.rpc("changer_classe_inscription", { p_inscription: inscriptionId, p_classe: classeId });
+  if (error) throw new Error(error.message);
+}
+
+export async function attribuerGestionInscriptions(client: EntSupabaseClient, profilId: string, autorise: boolean) {
+  const { error } = await client.rpc("attribuer_gestion_inscriptions", { p_profil: profilId, p_autorise: autorise });
+  if (error) throw new Error(error.message);
 }
 
 export async function deleteInscription(client: EntSupabaseClient, id: string) {

@@ -8,6 +8,7 @@ import {
   getInscriptionsClasseAnnee,
   createInscription,
   updateInscription,
+  changerClasseInscription,
   deleteInscription,
   getAnneeScolaireActive,
   getAnneesScolaires,
@@ -40,7 +41,7 @@ const dateBrazzaville = new Intl.DateTimeFormat("fr-CA", {
 });
 const dateFr = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Brazzaville", dateStyle: "short" });
 
-export function InscriptionsScreen() {
+export function InscriptionsScreen({ secretariat = false }: { secretariat?: boolean }) {
   const { client, profile } = useAuth();
   const { reglages } = useEtablissementCalendrier(client, profile);
   const queryClient = useQueryClient();
@@ -55,16 +56,25 @@ export function InscriptionsScreen() {
   const [bilanImpression, setBilanImpression] = useState("");
   const [impressionEnCours, setImpressionEnCours] = useState(false);
   const [erreurBulletin, setErreurBulletin] = useState("");
-  const periodesQuery = usePeriodes(client);
+  const periodesQuery = usePeriodes(client, !secretariat);
 
   const elevesQuery = useQuery({ queryKey: ["utilisateurs", "eleve"], queryFn: () => getUtilisateurs(client, "eleve") });
+  const anneeQuery = useQuery({
+    queryKey: ["annee-active", profile?.etablissement_id],
+    queryFn: () => getAnneeScolaireActive(client, profile!.etablissement_id),
+    enabled: Boolean(profile),
+  });
   const classesQuery = useQuery({ queryKey: ["classes"], queryFn: () => getClasses(client) });
-  const classeFiltre = classesQuery.data?.find((classe) => classe.id === filtreClasseId);
+  const classesVisibles = secretariat
+    ? classesQuery.data?.filter((classe) => classe.annee_scolaire_id === anneeQuery.data?.id)
+    : classesQuery.data;
+  const classeFiltre = classesVisibles?.find((classe) => classe.id === filtreClasseId);
   const inscriptionsQuery = useQuery({
-    queryKey: ["inscriptions", classeFiltre?.id ?? null, classeFiltre?.annee_scolaire_id ?? null],
+    queryKey: ["inscriptions", classeFiltre?.id ?? null, classeFiltre?.annee_scolaire_id ?? null, secretariat ? anneeQuery.data?.id : null],
     queryFn: () => classeFiltre
       ? getInscriptionsClasseAnnee(client, classeFiltre.id, classeFiltre.annee_scolaire_id)
-      : getInscriptions(client),
+      : getInscriptions(client, undefined, secretariat ? anneeQuery.data?.id : undefined),
+    enabled: !secretariat || Boolean(anneeQuery.data?.id),
   });
   const anneesQuery = useQuery({
     queryKey: ["annees-scolaires", profile?.etablissement_id],
@@ -78,11 +88,6 @@ export function InscriptionsScreen() {
         comparaison.compare(a.profiles?.nom ?? "", b.profiles?.nom ?? "")
         || comparaison.compare(a.profiles?.prenom ?? "", b.profiles?.prenom ?? ""))
     : inscriptionsQuery.data ?? [];
-  const anneeQuery = useQuery({
-    queryKey: ["annee-active", profile?.etablissement_id],
-    queryFn: () => getAnneeScolaireActive(client, profile!.etablissement_id),
-    enabled: Boolean(profile),
-  });
 
   const createMutation = useMutation({
     mutationFn: () => createInscription(client, { eleve_id: eleveId, classe_id: classeId, annee_scolaire_id: anneeQuery.data!.id }),
@@ -93,7 +98,10 @@ export function InscriptionsScreen() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: () => updateInscription(client, editingId as string, { classe_id: classeId }),
+    mutationFn: async () => {
+      if (secretariat) await changerClasseInscription(client, editingId!, classeId);
+      else await updateInscription(client, editingId!, { classe_id: classeId });
+    },
     onSuccess: () => {
       resetForm();
       queryClient.invalidateQueries({ queryKey: ["inscriptions"] });
@@ -133,7 +141,7 @@ export function InscriptionsScreen() {
     createMutation.mutate();
   }
 
-  const periodeBulletin = periodesQuery.data?.find((periode) => periode.id === periodeBulletinId);
+  const periodeBulletin = secretariat ? undefined : periodesQuery.data?.find((periode) => periode.id === periodeBulletinId);
 
   const decisionInscription = inscriptionsQuery.data?.find((inscription) => inscription.id === decisionInscriptionId);
 
@@ -301,6 +309,12 @@ export function InscriptionsScreen() {
         </form>
       </Card>
 
+      {(createMutation.isError || updateMutation.isError) && (
+        <p role="alert" className="mb-4 text-sm text-red-700">
+          {(createMutation.error ?? updateMutation.error)?.message ?? "Impossible d’enregistrer l’inscription."}
+        </p>
+      )}
+
       {anneeActive && (
         <ImportInscriptions
           key={anneeActive.id}
@@ -309,7 +323,7 @@ export function InscriptionsScreen() {
         />
       )}
 
-      <div className="mb-3 max-w-xs">
+      {!secretariat && <div className="mb-3 max-w-xs">
         <Field label="Période des bulletins">
           <Select aria-label="Période des bulletins" value={periodeBulletinId} onChange={(event) => { setPeriodeBulletinId(event.target.value); setClasseBulletinId(""); setBilanImpression(""); setErreurBulletin(""); setDecisionInscriptionId(null); remiseMutation.reset(); }} disabled={impressionEnCours}>
             <option value="">Choisir une période</option>
@@ -318,7 +332,7 @@ export function InscriptionsScreen() {
             ))}
           </Select>
         </Field>
-      </div>
+      </div>}
       {periodeBulletin && (
         <div className="mb-3 flex flex-wrap items-end gap-3">
           <Field label="Classe des bulletins et résultats">
@@ -392,7 +406,7 @@ export function InscriptionsScreen() {
               setDecisionInscriptionId(null);
             }}>
             <option value="">Toutes les classes</option>
-            {classesQuery.data?.map((classe) => (
+            {classesVisibles?.map((classe) => (
               <option key={classe.id} value={classe.id}>
                 {libelleClasse(classe)}{annees.get(classe.annee_scolaire_id) ? ` — ${annees.get(classe.annee_scolaire_id)}` : ""}
               </option>
@@ -406,7 +420,11 @@ export function InscriptionsScreen() {
         )}
       </div>
       <Card className="overflow-x-auto">
-        {inscriptionsQuery.isPending ? (
+        {secretariat && anneeQuery.isSuccess && !anneeQuery.data ? (
+          <EmptyState message="Aucune année scolaire active." />
+        ) : secretariat && anneeQuery.isError ? (
+          <EmptyState message="Impossible de charger l’année scolaire active." />
+        ) : inscriptionsQuery.isPending ? (
           <EmptyState message="Chargement des inscriptions…" />
         ) : inscriptionsQuery.isError ? (
           <div className="flex flex-wrap items-center gap-3 p-4">
@@ -466,12 +484,12 @@ export function InscriptionsScreen() {
                         Décision du conseil
                       </Button>
                     )}
-                    <Button variant="ghost" className="mr-3" onClick={() => handleBulletin(i)}
+                    {!secretariat && <Button variant="ghost" className="mr-3" onClick={() => handleBulletin(i)}
                       disabled={impressionEnCours || periodeBulletin?.annee_scolaire_id !== i.annee_scolaire_id}>
                       Imprimer le bulletin
-                    </Button>
+                    </Button>}
                     <Button variant="ghost" className="mr-3" onClick={() => handleEdit(i)}>Modifier</Button>
-                    <Button variant="danger" onClick={() => deleteMutation.mutate(i.id)}>Supprimer</Button>
+                    {!secretariat && <Button variant="danger" onClick={() => deleteMutation.mutate(i.id)}>Supprimer</Button>}
                   </td>
                 </tr>
                 );

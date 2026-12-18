@@ -19,8 +19,8 @@ import {
   getPeriodes,
 } from "../api/notes";
 
-export function usePeriodes(client: EntSupabaseClient) {
-  return useQuery({ queryKey: ["periodes"], queryFn: () => getPeriodes(client) });
+export function usePeriodes(client: EntSupabaseClient, enabled = true) {
+  return useQuery({ queryKey: ["periodes"], queryFn: () => getPeriodes(client), enabled });
 }
 
 export function useMesAffectations(client: EntSupabaseClient) {
