@@ -1008,11 +1008,13 @@ export type Database = {
           id: string
           nom: string
           peut_examiner_justificatifs: boolean
+          peut_gerer_emploi_du_temps: boolean
           prenom: string
           role: Database["public"]["Enums"]["role_utilisateur"]
         }
         Insert: {
           peut_examiner_justificatifs?: boolean
+          peut_gerer_emploi_du_temps?: boolean
           actif?: boolean
           created_at?: string
           email: string
@@ -1024,6 +1026,7 @@ export type Database = {
         }
         Update: {
           peut_examiner_justificatifs?: boolean
+          peut_gerer_emploi_du_temps?: boolean
           actif?: boolean
           created_at?: string
           email?: string
@@ -1327,6 +1330,11 @@ export type Database = {
       }
     }
     Functions: {
+      attribuer_gestion_emploi_du_temps: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
+      affectations_planning: {
+        Args: { p_classe: string }
+        Returns: { matiere_classe_id: string; professeur_id: string; nom: string; prenom: string; actif: boolean }[]
+      }
       attribuer_examen_justificatifs: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
       examiner_justificatif: { Args: { p_id: string; p_chemin: string; p_motif_refus: string | null }; Returns: undefined }
       justificatifs_a_examiner: {

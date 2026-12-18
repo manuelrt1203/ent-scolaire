@@ -1,5 +1,6 @@
+import { useAccesGestionPlanning } from "./GestionEmploiDuTempsScreen";
 import { SemainePlanning, useSemainePlanning } from "../../components/SemainePlanning";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, useCreneaux, usePlanningSemaine, dateCreneauSemaine, getAnneeScolaireActive } from "@ent/shared";
 import { Button } from "../../components/ui/Button";
@@ -11,7 +12,8 @@ const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 
 export function MonEmploiDuTempsScreen() {
   const { client, profile } = useAuth();
-  const creneauxQuery = useCreneaux(client);
+  const creneauxQuery = useCreneaux(client, { professeurId: profile?.id }, Boolean(profile?.id));
+  const acces = useAccesGestionPlanning();
   const lundi = useSemainePlanning();
   const planning = usePlanningSemaine(client, creneauxQuery.data ?? [], lundi);
   const [parametres, setParametres] = useSearchParams();
@@ -64,6 +66,11 @@ export function MonEmploiDuTempsScreen() {
         </Button>
       </div>
       {exportIcs.isError && <p role="alert" className="mb-3 text-sm text-red-700">Impossible d’exporter l’emploi du temps. Réessayez.</p>}
+      {acces.data?.actif && acces.data.peut_gerer_emploi_du_temps && (
+        <Link to="/professeur/gestion-emploi-du-temps" className="mb-4 inline-block text-sm font-medium text-ent-accent underline">
+          Gérer les emplois du temps
+        </Link>
+      )}
       <SemainePlanning lundi={lundi} />
       {creneauAppel && (
         <AppelSeance key={`${creneauAppel.id}-${lundi}`} creneau={creneauAppel}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { libelleClasse, useAuth, getClasses, getMatiereClasses, getAffectations, useCreneaux, useCreateCreneau, useDeleteCreneau, useUpdateCreneau } from "@ent/shared";
+import { libelleClasse, useAuth, getClasses, getMatiereClasses, getAffectationsPlanning, useCreneaux, useCreateCreneau, useDeleteCreneau, useUpdateCreneau } from "@ent/shared";
 import { ExceptionSeance } from "./ExceptionSeance";
 import { Button } from "../../components/ui/Button";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
@@ -22,14 +22,15 @@ export function EmploiDuTempsScreen() {
 
   const classes = useQuery({ queryKey: ["classes"], queryFn: () => getClasses(client) });
   const mcQuery = useQuery({ queryKey: ["matiere-classes", classeId], queryFn: () => getMatiereClasses(client, classeId), enabled: Boolean(classeId) });
-  const affectationsQuery = useQuery({ queryKey: ["affectations"], queryFn: () => getAffectations(client) });
-  const creneauxQuery = useCreneaux(client, classeId ? { classeId } : undefined);
+  const affectationsQuery = useQuery({ queryKey: ["affectations-planning", classeId], queryFn: () => getAffectationsPlanning(client, classeId), enabled: Boolean(classeId) });
+  const creneauxQuery = useCreneaux(client, { classeId }, Boolean(classeId));
   const creneauException = creneauxQuery.data?.find(({ id }) => id === exceptionId);
   const createCreneau = useCreateCreneau(client);
   const updateCreneau = useUpdateCreneau(client);
   const deleteCreneau = useDeleteCreneau(client);
 
-  const profsDisponibles = (affectationsQuery.data ?? []).filter((a) => a.matiere_classe_id === matiereClasseId);
+  const profsDisponibles = (affectationsQuery.data ?? []).filter((a) => a.matiere_classe_id === matiereClasseId && a.actif);
+  const nomsProfesseurs = new Map(affectationsQuery.data?.map((a) => [a.professeur_id, `${a.prenom} ${a.nom}`]));
 
   const mutationEnCours = createCreneau.isPending || updateCreneau.isPending || deleteCreneau.isPending;
   const erreur = createCreneau.error ?? updateCreneau.error ?? deleteCreneau.error;
@@ -104,8 +105,8 @@ export function EmploiDuTempsScreen() {
                 <Field label="Professeur">
                   <Select aria-label="Professeur" value={professeurId} onChange={(e) => setProfesseurId(e.target.value)} required>
                     <option value="">—</option>
-                    {profsDisponibles.map((a: any) => (
-                      <option key={a.professeur_id} value={a.professeur_id}>{a.profiles?.prenom} {a.profiles?.nom}</option>
+                    {profsDisponibles.map((a) => (
+                      <option key={a.professeur_id} value={a.professeur_id}>{a.prenom} {a.nom}</option>
                     ))}
                   </Select>
                 </Field>
@@ -157,12 +158,12 @@ export function EmploiDuTempsScreen() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {creneauxQuery.data?.map((c: any) => (
+                {creneauxQuery.data?.map((c) => (
                   <tr key={c.id}>
                     <td className="px-4 py-2 text-slate-900">{JOURS[c.jour_semaine - 1]}</td>
                     <td className="px-4 py-2 text-slate-500">{c.heure_debut.slice(0, 5)} – {c.heure_fin.slice(0, 5)}</td>
                     <td className="px-4 py-2 text-slate-500">{c.matiere_classe?.matieres?.nom}</td>
-                    <td className="px-4 py-2 text-slate-500">{c.professeur?.prenom} {c.professeur?.nom}</td>
+                    <td className="px-4 py-2 text-slate-500">{nomsProfesseurs.get(c.professeur_id) ?? (c.professeur ? `${c.professeur.prenom} ${c.professeur.nom}` : "—")}</td>
                     <td className="px-4 py-2 text-slate-500">{c.salle ?? "—"}</td>
                     <td className="px-4 py-2 text-right">
                       <Button variant="ghost" disabled={mutationEnCours} onClick={() => setExceptionId(c.id)}>Modifier une séance</Button>

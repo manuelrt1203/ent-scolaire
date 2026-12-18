@@ -58,6 +58,9 @@ const RessourcesDirectionScreen = lazy(() =>
 );
 const MesClassesScreen = lazy(() => import("./screens/professeur/MesClassesScreen").then((m) => ({ default: m.MesClassesScreen })));
 const SaisieNotesScreen = lazy(() => import("./screens/professeur/SaisieNotesScreen").then((m) => ({ default: m.SaisieNotesScreen })));
+const GestionEmploiDuTempsScreen = lazy(() =>
+  import("./screens/professeur/GestionEmploiDuTempsScreen").then((m) => ({ default: m.GestionEmploiDuTempsScreen })),
+);
 const MonEmploiDuTempsScreen = lazy(() =>
   import("./screens/professeur/MonEmploiDuTempsScreen").then((m) => ({ default: m.MonEmploiDuTempsScreen })),
 );
@@ -207,6 +210,7 @@ export function App() {
             <Route path="mes-classes" element={<MesClassesScreen />} />
             <Route path="saisie" element={<SaisieNotesScreen />} />
             <Route path="emploi-du-temps" element={<MonEmploiDuTempsScreen />} />
+            <Route path="gestion-emploi-du-temps" element={<GestionEmploiDuTempsScreen />} />
             <Route path="vie-scolaire" element={<VieScolaireProfesseurScreen />} />
             <Route path="cahier-textes" element={<CahierTexteProfesseurScreen />} />
             <Route path="ressources" element={<RessourcesProfesseurScreen />} />

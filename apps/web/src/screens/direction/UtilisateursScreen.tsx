@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, inviteUser, updateProfile, type Role } from "@ent/shared";
+import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, attribuerGestionEmploiDuTemps, inviteUser, updateProfile, type Role } from "@ent/shared";
 import { Button } from "../../components/ui/Button";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
 import { Field, Input, Select } from "../../components/ui/Field";
@@ -51,6 +51,11 @@ export function UtilisateursScreen() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
   });
 
+  const delegationPlanning = useMutation({
+    mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerGestionEmploiDuTemps(client, id, autorise),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+  });
+
   function resetForm() {
     setEditingId(null);
     setNom("");
@@ -77,7 +82,7 @@ export function UtilisateursScreen() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Personnel et accès" description="Gérer les comptes et déléguer l’examen des justificatifs." />
+      <PageHeader title="Personnel et accès" description="Gérer les comptes et attribuer des accès au personnel." />
 
       <Card className="mb-4 p-4">
         <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
@@ -127,6 +132,7 @@ export function UtilisateursScreen() {
         </p>
       )}
 
+      {delegationPlanning.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationPlanning.error.message}</p>}
       {delegation.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegation.error.message}</p>}
       <Card className="overflow-x-auto">
         {usersQuery.data?.length ? (
@@ -138,6 +144,7 @@ export function UtilisateursScreen() {
                 <th className="px-4 py-2">Rôle</th>
                 <th className="px-4 py-2">Statut</th>
                 <th className="px-4 py-2">Examen des justificatifs</th>
+                <th className="px-4 py-2">Gestion du planning</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -156,6 +163,17 @@ export function UtilisateursScreen() {
                           aria-label={`Examen des justificatifs pour ${u.prenom} ${u.nom}`}
                           onChange={(event) => delegation.mutate({ id: u.id, autorise: event.target.checked })} />
                         {u.peut_examiner_justificatifs && u.actif ? "Autorisé" : "Sans accès"}
+                      </label>
+                    ) : u.role === "direction" ? "Autorisé par le rôle" : "—"}
+                  </td>
+                  <td className="px-4 py-2">
+                    {u.role === "professeur" ? (
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={Boolean(u.peut_gerer_emploi_du_temps)}
+                          disabled={delegationPlanning.isPending || (!u.actif && !u.peut_gerer_emploi_du_temps)}
+                          aria-label={`Gestion du planning pour ${u.prenom} ${u.nom}`}
+                          onChange={(event) => delegationPlanning.mutate({ id: u.id, autorise: event.target.checked })} />
+                        {u.peut_gerer_emploi_du_temps && u.actif ? "Autorisé" : "Sans accès"}
                       </label>
                     ) : u.role === "direction" ? "Autorisé par le rôle" : "—"}
                   </td>

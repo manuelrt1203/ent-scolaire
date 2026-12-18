@@ -3,9 +3,9 @@ import type { EntSupabaseClient } from "../supabase/createClient";
 import type { TablesInsert } from "../types/database.types";
 import { getCreneaux, createCreneau, deleteCreneau, updateCreneau, getExceptionsCreneaux, planifierExceptionCreneau, dateCreneauSemaine, appliquerExceptionCreneau } from "../api/emploiDuTemps";
 
-export function useCreneaux(client: EntSupabaseClient, filter?: { matiereClasseId?: string; classeId?: string }, enabled = true) {
+export function useCreneaux(client: EntSupabaseClient, filter?: { matiereClasseId?: string; classeId?: string; professeurId?: string }, enabled = true) {
   return useQuery({
-    queryKey: ["creneaux", filter?.matiereClasseId ?? null, filter?.classeId ?? null],
+    queryKey: ["creneaux", filter?.matiereClasseId ?? null, filter?.classeId ?? null, filter?.professeurId ?? null],
     queryFn: () => getCreneaux(client, filter),
     enabled,
   });

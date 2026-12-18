@@ -11,7 +11,7 @@ export type Creneau = Tables<"creneaux">;
  * voit sinon le mélange des classes de tous ses enfants). */
 export async function getCreneaux(
   client: EntSupabaseClient,
-  filter?: { matiereClasseId?: string; classeId?: string; jourSemaine?: number },
+  filter?: { matiereClasseId?: string; classeId?: string; jourSemaine?: number; professeurId?: string },
 ) {
   let query = client
     .from("creneaux")
@@ -20,6 +20,7 @@ export async function getCreneaux(
     .order("heure_debut");
   if (filter?.matiereClasseId) query = query.eq("matiere_classe_id", filter.matiereClasseId);
   if (filter?.classeId) query = query.eq("matiere_classe.classe_id", filter.classeId);
+  if (filter?.professeurId) query = query.eq("professeur_id", filter.professeurId);
   if (filter?.jourSemaine) query = query.eq("jour_semaine", filter.jourSemaine);
   const { data, error } = await query;
   if (error) throw error;
@@ -116,4 +117,17 @@ export async function updateCreneau(client: EntSupabaseClient, creneauId: string
 export async function deleteCreneau(client: EntSupabaseClient, creneauId: string) {
   const { error } = await client.from("creneaux").delete().eq("id", creneauId).select("id").single();
   if (error) throw error;
+}
+
+export async function getAffectationsPlanning(client: EntSupabaseClient, classeId: string) {
+  const { data, error } = await client.rpc("affectations_planning", { p_classe: classeId });
+  if (error) throw error;
+  return data;
+}
+
+export async function attribuerGestionEmploiDuTemps(client: EntSupabaseClient, profilId: string, autorise: boolean) {
+  const { error } = await client.rpc("attribuer_gestion_emploi_du_temps", {
+    p_profil: profilId, p_autorise: autorise,
+  });
+  if (error) throw new Error(error.message);
 }
