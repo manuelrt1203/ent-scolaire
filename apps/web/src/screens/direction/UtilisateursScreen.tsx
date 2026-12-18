@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuth, getUtilisateurs, inviteUser, updateProfile, type Role } from "@ent/shared";
+import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, inviteUser, updateProfile, type Role } from "@ent/shared";
 import { Button } from "../../components/ui/Button";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
 import { Field, Input, Select } from "../../components/ui/Field";
@@ -46,6 +46,11 @@ export function UtilisateursScreen() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
   });
 
+  const delegation = useMutation({
+    mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerExamenJustificatifs(client, id, autorise),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+  });
+
   function resetForm() {
     setEditingId(null);
     setNom("");
@@ -72,7 +77,7 @@ export function UtilisateursScreen() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Utilisateurs" description="Gérer les comptes professeurs, élèves et parents." />
+      <PageHeader title="Personnel et accès" description="Gérer les comptes et déléguer l’examen des justificatifs." />
 
       <Card className="mb-4 p-4">
         <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
@@ -122,6 +127,7 @@ export function UtilisateursScreen() {
         </p>
       )}
 
+      {delegation.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegation.error.message}</p>}
       <Card className="overflow-x-auto">
         {usersQuery.data?.length ? (
           <table className="w-full text-sm">
@@ -131,6 +137,7 @@ export function UtilisateursScreen() {
                 <th className="px-4 py-2">Email</th>
                 <th className="px-4 py-2">Rôle</th>
                 <th className="px-4 py-2">Statut</th>
+                <th className="px-4 py-2">Examen des justificatifs</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -141,6 +148,17 @@ export function UtilisateursScreen() {
                   <td className="px-4 py-2 text-slate-500">{u.email}</td>
                   <td className="px-4 py-2 text-slate-500">{ROLES.find((r) => r.value === u.role)?.label}</td>
                   <td className="px-4 py-2 text-slate-500">{u.actif ? "Actif" : "Désactivé"}</td>
+                  <td className="px-4 py-2">
+                    {u.role === "professeur" ? (
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={Boolean(u.peut_examiner_justificatifs)}
+                          disabled={delegation.isPending || (!u.actif && !u.peut_examiner_justificatifs)}
+                          aria-label={`Examen des justificatifs pour ${u.prenom} ${u.nom}`}
+                          onChange={(event) => delegation.mutate({ id: u.id, autorise: event.target.checked })} />
+                        {u.peut_examiner_justificatifs && u.actif ? "Autorisé" : "Sans accès"}
+                      </label>
+                    ) : u.role === "direction" ? "Autorisé par le rôle" : "—"}
+                  </td>
                   <td className="px-4 py-2 text-right">
                     <Button variant="ghost" className="mr-3" onClick={() => handleEdit(u)}>Modifier</Button>
                     <Button variant="danger" onClick={() => toggleActifMutation.mutate({ id: u.id, actif: !u.actif })}>

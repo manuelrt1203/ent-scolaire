@@ -1,7 +1,9 @@
+import { JustificatifsAExaminer } from "./JustificatifsAExaminer";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   useAuth,
+  getProfile,
   useMesAffectations,
   getInscriptions,
   useVieScolaireClasse,
@@ -20,6 +22,12 @@ function formatDate(iso: string) {
 
 export function VieScolaireScreen() {
   const { client, profile } = useAuth();
+  const acces = useQuery({
+    queryKey: ["acces-vie-scolaire", profile?.id],
+    queryFn: () => getProfile(client, profile!.id),
+    refetchInterval: 30_000,
+    enabled: Boolean(profile?.id),
+  });
   const affectationsQuery = useMesAffectations(client);
   const [matiereClasseId, setMatiereClasseId] = useState("");
   const [eleveId, setEleveId] = useState("");
@@ -64,6 +72,7 @@ export function VieScolaireScreen() {
   return (
     <div className="max-w-3xl">
       <PageHeader title="Vie scolaire" description="Signaler absences, retards et sanctions." />
+      {acces.data?.actif && acces.data.peut_examiner_justificatifs && <JustificatifsAExaminer profilId={acces.data.id} />}
 
       <Card className="mb-6 p-4">
         <Field label="Matière / Classe">

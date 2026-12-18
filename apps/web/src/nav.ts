@@ -81,7 +81,7 @@ export const DIRECTION_NAV: NavItem[] = [
   { to: "/direction/calendrier", label: "Calendrier", description: "Événements et dates clés de l'année", category: "communication" },
   { to: "/direction/annuaire", label: "Annuaire", description: "Coordonnées de tous les membres de l'établissement", category: "communication" },
   { to: "/direction/messagerie", label: "Messagerie", description: "Échanger des messages avec l'équipe", category: "communication", featured: true },
-  { to: "/direction/utilisateurs", label: "Utilisateurs", description: "Gérer les comptes professeurs, élèves et parents", category: "administration" },
+  { to: "/direction/utilisateurs", label: "Personnel et accès", description: "Gérer les comptes et déléguer l’examen des justificatifs", category: "administration" },
   { to: "/direction/invitations", label: "Invitations", description: "Générer des codes d'auto-inscription par rôle", category: "administration" },
   { to: "/direction/parametres", label: "Paramètres", description: "Calendrier scolaire et conservation des données", category: "administration" },
 ];

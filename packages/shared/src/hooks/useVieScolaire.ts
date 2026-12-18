@@ -57,6 +57,7 @@ export function useExaminerJustificatif(client: EntSupabaseClient) {
   return useMutation({
     mutationFn: (decision: Parameters<typeof examinerJustificatif>[1]) => examinerJustificatif(client, decision),
     onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["justificatifs-a-examiner"] }),
       queryClient.invalidateQueries({ queryKey: ["vie-scolaire-eleve"] }),
       queryClient.invalidateQueries({ queryKey: ["vie-scolaire-classe"] }),
     ]),

@@ -105,18 +105,23 @@ export async function examinerJustificatif(
 ) {
   const motif = decision.motifRefus?.trim() ?? null;
   if (motif === "") throw new Error("Indiquez le motif du refus.");
-  // La RLS réserve la modification à la direction de cet établissement.
-  const { data, error } = await client.from("vie_scolaire_evenements")
-    .update({ justifie: motif === null, justificatif_motif_refus: motif })
-    .eq("id", decision.id)
-    .eq("justificatif_chemin", decision.chemin)
-    .eq("justifie", false)
-    .is("justificatif_motif_refus", null)
-    .in("type", ["absence", "retard"])
-    .select("id")
-    .maybeSingle();
+  const { error } = await client.rpc("examiner_justificatif", {
+    p_id: decision.id, p_chemin: decision.chemin, p_motif_refus: motif,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function getJustificatifsAExaminer(client: EntSupabaseClient) {
+  const { data, error } = await client.rpc("justificatifs_a_examiner");
   if (error) throw error;
-  if (!data) throw new Error("Le justificatif a déjà été traité ou n’est plus disponible.");
+  return data;
+}
+
+export async function attribuerExamenJustificatifs(client: EntSupabaseClient, profilId: string, autorise: boolean) {
+  const { error } = await client.rpc("attribuer_examen_justificatifs", {
+    p_profil: profilId, p_autorise: autorise,
+  });
+  if (error) throw new Error(error.message);
 }
 
 export async function deleteEvenementVieScolaire(client: EntSupabaseClient, id: string) {

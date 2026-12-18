@@ -1007,10 +1007,12 @@ export type Database = {
           etablissement_id: string
           id: string
           nom: string
+          peut_examiner_justificatifs: boolean
           prenom: string
           role: Database["public"]["Enums"]["role_utilisateur"]
         }
         Insert: {
+          peut_examiner_justificatifs?: boolean
           actif?: boolean
           created_at?: string
           email: string
@@ -1021,6 +1023,7 @@ export type Database = {
           role: Database["public"]["Enums"]["role_utilisateur"]
         }
         Update: {
+          peut_examiner_justificatifs?: boolean
           actif?: boolean
           created_at?: string
           email?: string
@@ -1324,6 +1327,12 @@ export type Database = {
       }
     }
     Functions: {
+      attribuer_examen_justificatifs: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
+      examiner_justificatif: { Args: { p_id: string; p_chemin: string; p_motif_refus: string | null }; Returns: undefined }
+      justificatifs_a_examiner: {
+        Args: never
+        Returns: { id: string; date: string; type: string; chemin: string; eleve: string; classe: string }[]
+      }
       planifier_exception_creneau: {
         Args: { p_creneau_id: string; p_date: string; p_action: string; p_debut: string | null; p_fin: string | null; p_salle: string | null }
         Returns: undefined

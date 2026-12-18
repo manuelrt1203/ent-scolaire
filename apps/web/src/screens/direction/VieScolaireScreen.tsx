@@ -1,3 +1,4 @@
+import { ActionsJustificatif } from "../../components/ActionsJustificatif";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -192,26 +193,8 @@ export function VieScolaireScreen() {
                             </Button>
                           )}
                           {chemin && statut === "a_examiner" && (
-                            <div className="mt-2 flex flex-col items-end gap-2">
-                              <Button
-                                variant="success"
-                                disabled={examiner.isPending}
-                                onClick={() => examiner.mutate({ id: v.id, chemin, motifRefus: null })}
-                              >
-                                Valider le justificatif
-                              </Button>
-                              <details className="text-left">
-                                <summary className="cursor-pointer text-sm font-medium text-red-700">Refuser le justificatif</summary>
-                                <form className="mt-2 space-y-2" onSubmit={(event) => {
-                                  event.preventDefault();
-                                  const motifRefus = String(new FormData(event.currentTarget).get("motif") ?? "").trim();
-                                  if (motifRefus) examiner.mutate({ id: v.id, chemin, motifRefus });
-                                }}>
-                                  <Input name="motif" aria-label="Motif du refus" placeholder="Motif du refus" required />
-                                  <Button type="submit" variant="danger-outline" disabled={examiner.isPending}>Confirmer le refus</Button>
-                                </form>
-                              </details>
-                            </div>
+                            <ActionsJustificatif enCours={examiner.isPending}
+                              examiner={(motifRefus) => examiner.mutate({ id: v.id, chemin, motifRefus })} />
                           )}
                           {statut === "a_justifier" && (
                             <Button
