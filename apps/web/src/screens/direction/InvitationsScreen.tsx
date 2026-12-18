@@ -66,7 +66,7 @@ export function InvitationsScreen() {
     <div className="max-w-3xl">
       <PageHeader
         title="Invitations"
-        description="Générez un code que les professeurs/élèves/parents saisissent eux-mêmes dans l'app pour créer leur compte — le rôle (et pour un parent, l'enfant) est verrouillé par le code, jamais choisi par la personne."
+        description="Les codes expirent après sept jours. Seuls les codes élèves peuvent servir plusieurs fois."
       />
 
       <Card className="mb-4 p-4">
@@ -125,25 +125,31 @@ export function InvitationsScreen() {
                 <th className="px-4 py-2">Code</th>
                 <th className="px-4 py-2">Rôle</th>
                 <th className="px-4 py-2">Rattachement</th>
+                <th className="px-4 py-2">État</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {invitationsQuery.data.map((inv: any) => (
-                <tr key={inv.id}>
-                  <td className="px-4 py-2 font-mono text-slate-900">{inv.code}</td>
-                  <td className="px-4 py-2 text-slate-500">{ROLES.find((r) => r.value === inv.role)?.label}</td>
-                  <td className="px-4 py-2 text-slate-500">
-                    {libelleClasse(inv.classes) || (inv.eleve ? `${inv.eleve.prenom} ${inv.eleve.nom}` : "—")}
-                  </td>
-                  <td className="px-4 py-2 text-right">
-                    <Button variant="ghost" className="mr-3" onClick={() => copierCode(inv.id, inv.code)}>
-                      {copieId === inv.id ? "Copié !" : "Copier"}
-                    </Button>
-                    <Button variant="danger" onClick={() => deleteMutation.mutate(inv.id)}>Révoquer</Button>
-                  </td>
-                </tr>
-              ))}
+              {invitationsQuery.data.map((inv) => {
+                const expiree = Date.now() >= Date.parse(inv.created_at) + 7 * 24 * 60 * 60 * 1000;
+                const utilisable = inv.actif && !expiree;
+                return (
+                  <tr key={inv.id}>
+                    <td className="px-4 py-2 font-mono text-slate-900">{inv.code}</td>
+                    <td className="px-4 py-2 text-slate-500">{ROLES.find((r) => r.value === inv.role)?.label}</td>
+                    <td className="px-4 py-2 text-slate-500">
+                      {libelleClasse(inv.classes) || (inv.eleve ? `${inv.eleve.prenom} ${inv.eleve.nom}` : "—")}
+                    </td>
+                    <td className="px-4 py-2 text-slate-500">{!inv.actif ? "Désactivé" : expiree ? "Expiré" : "Actif"}</td>
+                    <td className="px-4 py-2 text-right">
+                      {utilisable && <Button variant="ghost" className="mr-3" onClick={() => copierCode(inv.id, inv.code)}>
+                        {copieId === inv.id ? "Copié !" : "Copier"}
+                      </Button>}
+                      <Button variant="danger" onClick={() => deleteMutation.mutate(inv.id)}>Révoquer</Button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         ) : (

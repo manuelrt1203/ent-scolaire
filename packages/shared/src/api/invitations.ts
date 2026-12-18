@@ -3,17 +3,17 @@ import type { Tables } from "../types/database.types";
 
 export type Invitation = Tables<"invitations">;
 
-/** Génère un code lisible (8 caractères hexadécimaux majuscules) — pas
+/** Génère un code lisible (24 caractères hexadécimaux majuscules) — pas
  * besoin d'unicité garantie côté client, la contrainte unique en base
  * rejettera une collision (extrêmement improbable sur cet espace). */
 function genererCode(): string {
-  return crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  return crypto.randomUUID().replace(/-/g, "").slice(0, 24).toUpperCase();
 }
 
 export async function getInvitations(client: EntSupabaseClient) {
   const { data, error } = await client
     .from("invitations")
-    .select("*, classes(nom, niveau, serie), eleve:eleve_id(nom, prenom)")
+    .select("*, classes(nom, niveau, serie), eleve:profiles!invitations_eleve_id_fkey(nom, prenom)")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;

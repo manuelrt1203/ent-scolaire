@@ -5,7 +5,7 @@
 // register-etablissement/admin-create-user (clé service-role, compensation
 // en cascade si une étape échoue), appelable par un visiteur anonyme.
 
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "jsr:@supabase/supabase-js@2.120.1";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -50,16 +50,10 @@ Deno.serve(async (req: Request) => {
   const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
   const { data: invitation, error: invitationError } = await adminClient
-    .from("invitations")
-    .select("id, etablissement_id, role, classe_id, eleve_id")
-    .eq("code", code)
-    .eq("actif", true)
+    .rpc("invitation_par_code", { p_code: code })
     .maybeSingle();
-  if (invitationError) {
-    return json({ error: invitationError.message }, 400);
-  }
-  if (!invitation) {
-    return json({ error: "Code d'invitation invalide ou désactivé" }, 400);
+  if (invitationError || !invitation) {
+    return json({ error: "Code d’invitation invalide, expiré ou déjà utilisé" }, 400);
   }
 
   const tempPassword = crypto.randomUUID();
@@ -72,53 +66,19 @@ Deno.serve(async (req: Request) => {
     return json({ error: createError?.message ?? "Échec de création du compte" }, 400);
   }
 
-  const { error: profileError } = await adminClient.from("profiles").insert({
-    id: created.user.id,
-    etablissement_id: invitation.etablissement_id,
-    role: invitation.role,
-    nom,
-    prenom,
-    email,
+  const { error: finalisationError } = await adminClient.rpc("finaliser_invitation", {
+    p_code: code,
+    p_utilisateur: created.user.id,
+    p_nom: nom,
+    p_prenom: prenom,
+    p_email: email,
   });
-  if (profileError) {
-    await adminClient.auth.admin.deleteUser(created.user.id);
-    return json({ error: profileError.message }, 400);
-  }
-
-  if (invitation.role === "eleve" && invitation.classe_id) {
-    const { data: annee, error: anneeError } = await adminClient
-      .from("annees_scolaires")
-      .select("id")
-      .eq("etablissement_id", invitation.etablissement_id)
-      .eq("est_active", true)
-      .maybeSingle();
-    if (anneeError || !annee) {
-      await adminClient.from("profiles").delete().eq("id", created.user.id);
-      await adminClient.auth.admin.deleteUser(created.user.id);
-      return json({ error: anneeError?.message ?? "Aucune année scolaire active pour cet établissement" }, 400);
+  if (finalisationError) {
+    const { error: suppressionError } = await adminClient.auth.admin.deleteUser(created.user.id);
+    if (suppressionError) {
+      console.error("Échec du nettoyage d’un compte Auth sans profil", suppressionError.code);
     }
-    const { error: inscriptionError } = await adminClient.from("inscriptions").insert({
-      eleve_id: created.user.id,
-      classe_id: invitation.classe_id,
-      annee_scolaire_id: annee.id,
-    });
-    if (inscriptionError) {
-      await adminClient.from("profiles").delete().eq("id", created.user.id);
-      await adminClient.auth.admin.deleteUser(created.user.id);
-      return json({ error: inscriptionError.message }, 400);
-    }
-  }
-
-  if (invitation.role === "parent" && invitation.eleve_id) {
-    const { error: lienError } = await adminClient.from("liens_parents_eleves").insert({
-      parent_id: created.user.id,
-      eleve_id: invitation.eleve_id,
-    });
-    if (lienError) {
-      await adminClient.from("profiles").delete().eq("id", created.user.id);
-      await adminClient.auth.admin.deleteUser(created.user.id);
-      return json({ error: lienError.message }, 400);
-    }
+    return json({ error: "Impossible de finaliser cette invitation. Vérifiez le code auprès de l’établissement." }, 400);
   }
 
   return json({ email }, 200);
