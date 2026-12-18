@@ -1,9 +1,9 @@
-import { useAccesInscriptions } from "../../lib/useAccesInscriptions";
+import { useProfilPersonnel } from "../../lib/useProfilPersonnel";
 import { EmptyState } from "../../components/ui/Card";
 import { InscriptionsScreen } from "../direction/InscriptionsScreen";
 
 export function SecretariatInscriptionsScreen() {
-  const acces = useAccesInscriptions();
+  const acces = useProfilPersonnel();
   if (acces.isPending) return <p role="status">Chargement…</p>;
   if (acces.isError) return <EmptyState message="Impossible de vérifier l’accès aux inscriptions." />;
   if (!acces.data?.actif || !acces.data.peut_gerer_inscriptions) {

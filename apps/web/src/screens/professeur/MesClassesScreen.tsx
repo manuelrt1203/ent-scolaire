@@ -1,20 +1,25 @@
 import { Link } from "react-router-dom";
-import { useAccesInscriptions } from "../../lib/useAccesInscriptions";
+import { useProfilPersonnel } from "../../lib/useProfilPersonnel";
 import { useAuth, useMesAffectations } from "@ent/shared";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
 
 export function MesClassesScreen() {
   const { client } = useAuth();
-  const acces = useAccesInscriptions();
+  const acces = useProfilPersonnel();
   const affectationsQuery = useMesAffectations(client);
 
   return (
     <div className="max-w-2xl">
       <PageHeader title="Mes classes" description="Vos matières et classes affectées pour l'année en cours." />
-      {acces.data?.actif && acces.data.peut_gerer_inscriptions && (
-        <Link to="/professeur/inscriptions" className="mb-4 inline-block text-sm font-medium text-ent-accent underline">
-          Gérer les inscriptions
-        </Link>
+      {acces.data?.actif && (acces.data.peut_gerer_inscriptions || acces.data.peut_gerer_liens_familles) && (
+        <div className="mb-4 flex flex-wrap gap-4 text-sm font-medium text-ent-accent">
+          {acces.data.peut_gerer_inscriptions && (
+            <Link to="/professeur/inscriptions" className="underline">Gérer les inscriptions</Link>
+          )}
+          {acces.data.peut_gerer_liens_familles && (
+            <Link to="/professeur/liens-familles" className="underline">Gérer les liens parents-élèves</Link>
+          )}
+        </div>
       )}
       <Card className="overflow-x-auto">
         {affectationsQuery.data?.length ? (

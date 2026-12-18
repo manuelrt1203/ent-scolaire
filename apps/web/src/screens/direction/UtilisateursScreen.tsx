@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, attribuerGestionEmploiDuTemps, attribuerGestionInscriptions, inviteUser, updateProfile, type Role } from "@ent/shared";
+import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, attribuerGestionEmploiDuTemps, attribuerGestionInscriptions, attribuerGestionLiensFamilles, inviteUser, updateProfile, type Role } from "@ent/shared";
 import { Button } from "../../components/ui/Button";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
 import { Field, Input, Select } from "../../components/ui/Field";
@@ -58,6 +58,11 @@ export function UtilisateursScreen() {
 
   const delegationInscriptions = useMutation({
     mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerGestionInscriptions(client, id, autorise),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+  });
+
+  const delegationFamilles = useMutation({
+    mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerGestionLiensFamilles(client, id, autorise),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
   });
 
@@ -137,6 +142,7 @@ export function UtilisateursScreen() {
         </p>
       )}
 
+      {delegationFamilles.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationFamilles.error.message}</p>}
       {delegationInscriptions.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationInscriptions.error.message}</p>}
       {delegationPlanning.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationPlanning.error.message}</p>}
       {delegation.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegation.error.message}</p>}
@@ -152,6 +158,7 @@ export function UtilisateursScreen() {
                 <th className="px-4 py-2">Examen des justificatifs</th>
                 <th className="px-4 py-2">Gestion du planning</th>
                 <th className="px-4 py-2">Gestion des inscriptions</th>
+                <th className="px-4 py-2">Liens parents-élèves</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -192,6 +199,17 @@ export function UtilisateursScreen() {
                           aria-label={`Gestion des inscriptions pour ${u.prenom} ${u.nom}`}
                           onChange={(event) => delegationInscriptions.mutate({ id: u.id, autorise: event.target.checked })} />
                         {u.peut_gerer_inscriptions && u.actif ? "Autorisé" : "Sans accès"}
+                      </label>
+                    ) : u.role === "direction" ? "Autorisé par le rôle" : "—"}
+                  </td>
+                  <td className="px-4 py-2">
+                    {u.role === "professeur" ? (
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={Boolean(u.peut_gerer_liens_familles)}
+                          disabled={delegationFamilles.isPending || (!u.actif && !u.peut_gerer_liens_familles)}
+                          aria-label={`Liens parents-élèves pour ${u.prenom} ${u.nom}`}
+                          onChange={(event) => delegationFamilles.mutate({ id: u.id, autorise: event.target.checked })} />
+                        {u.peut_gerer_liens_familles && u.actif ? "Autorisé" : "Sans accès"}
                       </label>
                     ) : u.role === "direction" ? "Autorisé par le rôle" : "—"}
                   </td>

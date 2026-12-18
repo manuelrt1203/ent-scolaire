@@ -64,6 +64,9 @@ const GestionEmploiDuTempsScreen = lazy(() =>
 const SecretariatInscriptionsScreen = lazy(() =>
   import("./screens/professeur/SecretariatInscriptionsScreen").then((m) => ({ default: m.SecretariatInscriptionsScreen })),
 );
+const SecretariatLiensFamillesScreen = lazy(() =>
+  import("./screens/professeur/SecretariatLiensFamillesScreen").then((m) => ({ default: m.SecretariatLiensFamillesScreen })),
+);
 const MonEmploiDuTempsScreen = lazy(() =>
   import("./screens/professeur/MonEmploiDuTempsScreen").then((m) => ({ default: m.MonEmploiDuTempsScreen })),
 );
@@ -212,6 +215,7 @@ export function App() {
             <Route index element={<AccueilScreen nav={PROFESSEUR_NAV} />} />
             <Route path="mes-classes" element={<MesClassesScreen />} />
             <Route path="inscriptions" element={<SecretariatInscriptionsScreen />} />
+            <Route path="liens-familles" element={<SecretariatLiensFamillesScreen />} />
             <Route path="saisie" element={<SaisieNotesScreen />} />
             <Route path="emploi-du-temps" element={<MonEmploiDuTempsScreen />} />
             <Route path="gestion-emploi-du-temps" element={<GestionEmploiDuTempsScreen />} />

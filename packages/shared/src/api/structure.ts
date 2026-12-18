@@ -263,14 +263,19 @@ export async function createLienParentEleve(client: EntSupabaseClient, parentId:
 export async function getLiensParentsEleves(client: EntSupabaseClient) {
   const { data, error } = await client
     .from("liens_parents_eleves")
-    .select("*, parent:parent_id(nom, prenom), eleve:eleve_id(nom, prenom)");
+    .select("*, parent:profiles!liens_parents_eleves_parent_id_fkey(nom, prenom), eleve:profiles!liens_parents_eleves_eleve_id_fkey(nom, prenom)");
   if (error) throw error;
   return data;
 }
 
 export async function deleteLienParentEleve(client: EntSupabaseClient, id: string) {
-  const { error } = await client.from("liens_parents_eleves").delete().eq("id", id);
+  const { error } = await client.from("liens_parents_eleves").delete().eq("id", id).select("id").single();
   if (error) throw error;
+}
+
+export async function attribuerGestionLiensFamilles(client: EntSupabaseClient, profilId: string, autorise: boolean) {
+  const { error } = await client.rpc("attribuer_gestion_liens_familles", { p_profil: profilId, p_autorise: autorise });
+  if (error) throw new Error(error.message);
 }
 
 /** Classe actuelle d'un élève (RLS inscriptions_select : l'élève lui-même, son

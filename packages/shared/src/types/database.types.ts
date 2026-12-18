@@ -1010,6 +1010,7 @@ export type Database = {
           peut_examiner_justificatifs: boolean
           peut_gerer_emploi_du_temps: boolean
           peut_gerer_inscriptions: boolean
+          peut_gerer_liens_familles: boolean
           prenom: string
           role: Database["public"]["Enums"]["role_utilisateur"]
         }
@@ -1017,6 +1018,7 @@ export type Database = {
           peut_examiner_justificatifs?: boolean
           peut_gerer_emploi_du_temps?: boolean
           peut_gerer_inscriptions?: boolean
+          peut_gerer_liens_familles?: boolean
           actif?: boolean
           created_at?: string
           email: string
@@ -1030,6 +1032,7 @@ export type Database = {
           peut_examiner_justificatifs?: boolean
           peut_gerer_emploi_du_temps?: boolean
           peut_gerer_inscriptions?: boolean
+          peut_gerer_liens_familles?: boolean
           actif?: boolean
           created_at?: string
           email?: string
@@ -1333,6 +1336,7 @@ export type Database = {
       }
     }
     Functions: {
+      attribuer_gestion_liens_familles: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
       attribuer_gestion_inscriptions: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
       changer_classe_inscription: { Args: { p_inscription: string; p_classe: string }; Returns: undefined }
       attribuer_gestion_emploi_du_temps: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }

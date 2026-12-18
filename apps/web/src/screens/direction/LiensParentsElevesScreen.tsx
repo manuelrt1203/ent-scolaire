@@ -27,7 +27,7 @@ export function LiensParentsElevesScreen() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!parentId || !eleveId) return;
+    if (!parentId || !eleveId || createMutation.isPending) return;
     createMutation.mutate();
   }
 
@@ -36,23 +36,23 @@ export function LiensParentsElevesScreen() {
       <PageHeader title="Liens parents ↔ élèves" description="Rattacher les comptes parents à leurs enfants." />
 
       <Card className="mb-8 p-4">
-        <form onSubmit={handleSubmit} className="flex items-end gap-3">
-          <div className="flex-1">
+        <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
+          <div className="min-w-40 flex-1">
             <Field label="Parent">
               <Select value={parentId} onChange={(e) => setParentId(e.target.value)} required>
                 <option value="">—</option>
-                {parentsQuery.data?.map((p) => (
-                  <option key={p.id} value={p.id}>{p.prenom} {p.nom}</option>
+                {parentsQuery.data?.filter((p) => p.actif).map((p) => (
+                  <option key={p.id} value={p.id}>{p.prenom} {p.nom} ({p.email})</option>
                 ))}
               </Select>
             </Field>
           </div>
-          <div className="flex-1">
+          <div className="min-w-40 flex-1">
             <Field label="Élève">
               <Select value={eleveId} onChange={(e) => setEleveId(e.target.value)} required>
                 <option value="">—</option>
-                {elevesQuery.data?.map((el) => (
-                  <option key={el.id} value={el.id}>{el.prenom} {el.nom}</option>
+                {elevesQuery.data?.filter((el) => el.actif).map((el) => (
+                  <option key={el.id} value={el.id}>{el.prenom} {el.nom} ({el.email})</option>
                 ))}
               </Select>
             </Field>
@@ -61,8 +61,18 @@ export function LiensParentsElevesScreen() {
         </form>
       </Card>
 
+      {(createMutation.isError || deleteMutation.isError) && (
+        <p role="alert" className="mb-4 text-sm text-red-700">
+          {(createMutation.error ?? deleteMutation.error)?.message ?? "Impossible d’enregistrer le rattachement."}
+        </p>
+      )}
+      {(parentsQuery.isError || elevesQuery.isError || liensQuery.isError) && (
+        <p role="alert" className="mb-4 text-sm text-red-700">Impossible de charger les comptes ou les rattachements.</p>
+      )}
       <Card className="overflow-x-auto">
-        {liensQuery.data?.length ? (
+        {liensQuery.isPending ? (
+          <EmptyState message="Chargement des rattachements…" />
+        ) : liensQuery.data?.length ? (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
               <tr>
@@ -72,12 +82,14 @@ export function LiensParentsElevesScreen() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {liensQuery.data.map((l: any) => (
+              {liensQuery.data.map((l) => (
                 <tr key={l.id}>
                   <td className="px-4 py-2 text-slate-900">{l.parent?.prenom} {l.parent?.nom}</td>
                   <td className="px-4 py-2 text-slate-500">{l.eleve?.prenom} {l.eleve?.nom}</td>
                   <td className="px-4 py-2 text-right">
-                    <Button variant="danger" onClick={() => deleteMutation.mutate(l.id)}>Supprimer</Button>
+                    <Button variant="danger" disabled={deleteMutation.isPending} onClick={() => {
+                      if (window.confirm("Retirer à ce parent l’accès au dossier de cet élève ?")) deleteMutation.mutate(l.id);
+                    }}>Retirer le lien</Button>
                   </td>
                 </tr>
               ))}
