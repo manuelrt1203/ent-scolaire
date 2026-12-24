@@ -2,7 +2,7 @@
 
 La cible du MVP comprend cinq profils pour le personnel et deux pour les familles. Une personne peut cumuler plusieurs fonctions dans son établissement, chacune avec un périmètre défini. L’accueil et les menus reflètent les actions qu’elle est autorisée à effectuer.
 
-Le code actuel comporte quatre rôles, Direction, Professeur, Élève et Parent. Cette référence décrit la cible fonctionnelle. La Direction assume aujourd’hui les tâches qui seront réparties entre le chef d’établissement, la direction des études, la vie scolaire et le secrétariat. [Schéma initial et rôles actuels](../supabase/migrations/20260714202851_init_schema.sql)
+L’ENT utilise quatre rôles de compte, Direction, Professeur, Élève et Parent. Depuis **Personnel et accès**, la Direction peut déléguer séparément à un compte Professeur l’examen des justificatifs, la gestion du planning, les inscriptions, les rattachements parents-élèves et le suivi de la remise des bulletins. Chaque droit est limité à l’établissement du compte. [Schéma initial des rôles](../supabase/migrations/20260714202851_init_schema.sql)
 
 ## Organisation des établissements
 

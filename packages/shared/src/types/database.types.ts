@@ -455,6 +455,98 @@ export type Database = {
           },
         ]
       }
+      historique_changements_classe: {
+        Row: {
+          auteur_id: string | null
+          auteur_nom: string | null
+          classe_precedente: string
+          enregistre_le: string
+          etablissement_id: string
+          id: string
+          inscription_id: string
+          nouvelle_classe: string
+        }
+        Insert: {
+          auteur_id?: string | null
+          auteur_nom?: string | null
+          classe_precedente: string
+          enregistre_le?: string
+          etablissement_id: string
+          id?: string
+          inscription_id: string
+          nouvelle_classe: string
+        }
+        Update: {
+          auteur_id?: string | null
+          auteur_nom?: string | null
+          classe_precedente?: string
+          enregistre_le?: string
+          etablissement_id?: string
+          id?: string
+          inscription_id?: string
+          nouvelle_classe?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historique_changements_classe_etablissement_id_fkey"
+            columns: ["etablissement_id"]
+            isOneToOne: false
+            referencedRelation: "etablissements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historique_changements_classe_inscription_id_fkey"
+            columns: ["inscription_id"]
+            isOneToOne: false
+            referencedRelation: "inscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      historique_delegations: {
+        Row: {
+          auteur_id: string | null
+          auteur_nom: string | null
+          autorise: boolean
+          droit: string
+          enregistre_le: string
+          etablissement_id: string
+          id: string
+          profil_id: string
+          profil_nom: string
+        }
+        Insert: {
+          auteur_id?: string | null
+          auteur_nom?: string | null
+          autorise: boolean
+          droit: string
+          enregistre_le?: string
+          etablissement_id: string
+          id?: string
+          profil_id: string
+          profil_nom: string
+        }
+        Update: {
+          auteur_id?: string | null
+          auteur_nom?: string | null
+          autorise?: boolean
+          droit?: string
+          enregistre_le?: string
+          etablissement_id?: string
+          id?: string
+          profil_id?: string
+          profil_nom?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historique_delegations_etablissement_id_fkey"
+            columns: ["etablissement_id"]
+            isOneToOne: false
+            referencedRelation: "etablissements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       historique_releves: {
         Row: {
           ancien_statut: Database["public"]["Enums"]["statut_note"] | null

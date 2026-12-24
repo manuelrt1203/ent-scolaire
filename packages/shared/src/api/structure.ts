@@ -214,6 +214,15 @@ export async function updateInscription(client: EntSupabaseClient, id: string, i
   return data;
 }
 
+export async function getHistoriqueChangementsClasse(client: EntSupabaseClient, inscriptionId: string) {
+  const { data, error } = await client.from("historique_changements_classe")
+    .select("id, classe_precedente, nouvelle_classe, auteur_nom, enregistre_le")
+    .eq("inscription_id", inscriptionId)
+    .order("enregistre_le", { ascending: false }).order("id", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
 export async function changerClasseInscription(client: EntSupabaseClient, inscriptionId: string, classeId: string) {
   const { error } = await client.rpc("changer_classe_inscription", { p_inscription: inscriptionId, p_classe: classeId });
   if (error) throw new Error(error.message);
@@ -227,6 +236,16 @@ export async function attribuerGestionInscriptions(client: EntSupabaseClient, pr
 export async function deleteInscription(client: EntSupabaseClient, id: string) {
   const { error } = await client.from("inscriptions").delete().eq("id", id);
   if (error) throw error;
+}
+
+export async function getHistoriqueDelegations(client: EntSupabaseClient, page: number, taillePage: number) {
+  const debut = page * taillePage;
+  const { data, error, count } = await client.from("historique_delegations")
+    .select("*", { count: "exact" })
+    .order("enregistre_le", { ascending: false }).order("id", { ascending: false })
+    .range(debut, debut + taillePage - 1);
+  if (error) throw error;
+  return { lignes: data, total: count ?? 0 };
 }
 
 export async function getUtilisateurs(client: EntSupabaseClient, role?: Role) {

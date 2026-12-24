@@ -1,3 +1,4 @@
+import { HistoriqueChangementsClasse } from "./HistoriqueChangementsClasse";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -47,6 +48,7 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
   const queryClient = useQueryClient();
   const [edition, setEdition] = useState<{ id: string; anneeId: string } | null>(null);
   const editingId = edition?.id ?? null;
+  const [historiqueId, setHistoriqueId] = useState<string | null>(null);
   const [eleveId, setEleveId] = useState("");
   const [classeId, setClasseId] = useState("");
   const [filtreClasseId, setFiltreClasseId] = useState("");
@@ -105,6 +107,7 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
     onSuccess: () => {
       resetForm();
       queryClient.invalidateQueries({ queryKey: ["inscriptions"] });
+      queryClient.invalidateQueries({ queryKey: ["historique-changements-classe", editingId] });
     },
   });
 
@@ -143,6 +146,7 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
 
   const periodeBulletin = secretariat ? undefined : periodesQuery.data?.find((periode) => periode.id === periodeBulletinId);
 
+  const inscriptionHistorique = inscriptionsQuery.data?.find(({ id }) => id === historiqueId);
   const decisionInscription = inscriptionsQuery.data?.find((inscription) => inscription.id === decisionInscriptionId);
 
   const remisesQuery = useQuery({
@@ -393,6 +397,11 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
           onFermer={() => setDecisionInscriptionId(null)}
         />
       )}
+      {inscriptionHistorique && (
+        <HistoriqueChangementsClasse inscriptionId={inscriptionHistorique.id}
+          eleve={[inscriptionHistorique.profiles?.prenom, inscriptionHistorique.profiles?.nom].filter(Boolean).join(" ") || "Élève"}
+          fermer={() => setHistoriqueId(null)} />
+      )}
       {echeance && <p className="mb-2 text-sm text-slate-700">Échéance de remise au collège et au lycée {dateFr.format(new Date(echeance))}.</p>}
       {remisesQuery.isError && <p role="alert" className="mb-3 text-sm text-red-700">Impossible de charger les remises.</p>}
       {remiseMutation.error && <p role="alert" className="mb-3 text-sm text-red-700">{remiseMutation.error.message}</p>}
@@ -403,6 +412,7 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
             disabled={classesQuery.isPending || classesQuery.isError}
             onChange={(event) => {
               setFiltreClasseId(event.target.value);
+              setHistoriqueId(null);
               setDecisionInscriptionId(null);
             }}>
             <option value="">Toutes les classes</option>
@@ -489,6 +499,7 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
                       Imprimer le bulletin
                     </Button>}
                     <Button variant="ghost" className="mr-3" onClick={() => handleEdit(i)}>Modifier</Button>
+                    <Button variant="ghost" className="mr-3" onClick={() => setHistoriqueId(i.id)}>Historique</Button>
                     {!secretariat && <Button variant="danger" onClick={() => deleteMutation.mutate(i.id)}>Supprimer</Button>}
                   </td>
                 </tr>

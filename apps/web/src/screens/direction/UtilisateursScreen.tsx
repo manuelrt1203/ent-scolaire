@@ -1,3 +1,4 @@
+import { HistoriqueDelegations } from "./HistoriqueDelegations";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, attribuerGestionEmploiDuTemps, attribuerGestionInscriptions, attribuerGestionLiensFamilles, attribuerGestionRemisesBulletins, inviteUser, updateProfile, type Role } from "@ent/shared";
@@ -48,27 +49,42 @@ export function UtilisateursScreen() {
 
   const delegation = useMutation({
     mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerExamenJustificatifs(client, id, autorise),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+      queryClient.invalidateQueries({ queryKey: ["historique-delegations"] }),
+    ]),
   });
 
   const delegationPlanning = useMutation({
     mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerGestionEmploiDuTemps(client, id, autorise),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+      queryClient.invalidateQueries({ queryKey: ["historique-delegations"] }),
+    ]),
   });
 
   const delegationInscriptions = useMutation({
     mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerGestionInscriptions(client, id, autorise),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+      queryClient.invalidateQueries({ queryKey: ["historique-delegations"] }),
+    ]),
   });
 
   const delegationFamilles = useMutation({
     mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerGestionLiensFamilles(client, id, autorise),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+      queryClient.invalidateQueries({ queryKey: ["historique-delegations"] }),
+    ]),
   });
 
   const delegationRemises = useMutation({
     mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerGestionRemisesBulletins(client, id, autorise),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+      queryClient.invalidateQueries({ queryKey: ["historique-delegations"] }),
+    ]),
   });
 
   function resetForm() {
@@ -245,6 +261,7 @@ export function UtilisateursScreen() {
           <EmptyState message="Aucun utilisateur créé pour le moment." />
         )}
       </Card>
+      <HistoriqueDelegations />
     </div>
   );
 }
