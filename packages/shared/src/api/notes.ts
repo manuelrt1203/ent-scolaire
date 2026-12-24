@@ -303,6 +303,17 @@ export async function deletePeriode(client: EntSupabaseClient, id: string) {
   if (error) throw error;
 }
 
+export async function getListeRemisesSecretariat(client: EntSupabaseClient, periodeId: string, classeId: string) {
+  const { data, error } = await client.rpc("liste_remises_secretariat", { p_periode: periodeId, p_classe: classeId });
+  if (error) throw error;
+  return data;
+}
+
+export async function attribuerGestionRemisesBulletins(client: EntSupabaseClient, profilId: string, autorise: boolean) {
+  const { error } = await client.rpc("attribuer_gestion_remises_bulletins", { p_profil: profilId, p_autorise: autorise });
+  if (error) throw new Error(error.message);
+}
+
 export async function getRemisesBulletins(client: EntSupabaseClient, periodeId: string) {
   const { data, error } = await client.from("remises_bulletins").select("*").eq("periode_id", periodeId);
   if (error) throw error;

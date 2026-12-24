@@ -1011,6 +1011,7 @@ export type Database = {
           peut_gerer_emploi_du_temps: boolean
           peut_gerer_inscriptions: boolean
           peut_gerer_liens_familles: boolean
+          peut_gerer_remises_bulletins: boolean
           prenom: string
           role: Database["public"]["Enums"]["role_utilisateur"]
         }
@@ -1019,6 +1020,7 @@ export type Database = {
           peut_gerer_emploi_du_temps?: boolean
           peut_gerer_inscriptions?: boolean
           peut_gerer_liens_familles?: boolean
+          peut_gerer_remises_bulletins?: boolean
           actif?: boolean
           created_at?: string
           email: string
@@ -1033,6 +1035,7 @@ export type Database = {
           peut_gerer_emploi_du_temps?: boolean
           peut_gerer_inscriptions?: boolean
           peut_gerer_liens_familles?: boolean
+          peut_gerer_remises_bulletins?: boolean
           actif?: boolean
           created_at?: string
           email?: string
@@ -1336,6 +1339,11 @@ export type Database = {
       }
     }
     Functions: {
+      attribuer_gestion_remises_bulletins: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
+      liste_remises_secretariat: {
+        Args: { p_periode: string; p_classe: string }
+        Returns: { inscription_id: string; nom: string; prenom: string; bulletin_disponible: boolean; destinataire: string | null; remis_le: string | null }[]
+      }
       attribuer_gestion_liens_familles: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
       attribuer_gestion_inscriptions: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
       changer_classe_inscription: { Args: { p_inscription: string; p_classe: string }; Returns: undefined }

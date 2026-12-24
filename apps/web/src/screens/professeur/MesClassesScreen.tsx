@@ -11,13 +11,16 @@ export function MesClassesScreen() {
   return (
     <div className="max-w-2xl">
       <PageHeader title="Mes classes" description="Vos matières et classes affectées pour l'année en cours." />
-      {acces.data?.actif && (acces.data.peut_gerer_inscriptions || acces.data.peut_gerer_liens_familles) && (
+      {acces.data?.actif && (acces.data.peut_gerer_inscriptions || acces.data.peut_gerer_liens_familles || acces.data.peut_gerer_remises_bulletins) && (
         <div className="mb-4 flex flex-wrap gap-4 text-sm font-medium text-ent-accent">
           {acces.data.peut_gerer_inscriptions && (
             <Link to="/professeur/inscriptions" className="underline">Gérer les inscriptions</Link>
           )}
           {acces.data.peut_gerer_liens_familles && (
             <Link to="/professeur/liens-familles" className="underline">Gérer les liens parents-élèves</Link>
+          )}
+          {acces.data.peut_gerer_remises_bulletins && (
+            <Link to="/professeur/remises-bulletins" className="underline">Suivre la remise des bulletins</Link>
           )}
         </div>
       )}
