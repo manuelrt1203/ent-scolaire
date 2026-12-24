@@ -1,0 +1,15 @@
+# Recette d’un lycée pilote
+
+Utiliser un établissement de test et des comptes fictifs. Relever pour chaque étape la date, le résultat et les écarts constatés.
+
+| Étape | Vérification |
+| --- | --- |
+| Préparer l’établissement | Choisir le Congo-Brazzaville, créer une année active, deux classes de même niveau et une période. Faire confirmer le modèle de bulletin, les matières, les coefficients et les règles de calcul par le lycée pilote. |
+| Inscrire et rattacher | Inscrire un élève par classe et rattacher un parent à chacun. Vérifier que chaque famille voit uniquement les données de son enfant. |
+| Modifier le planning | Déplacer une séance pour une seule classe. Vérifier l’horaire chez le professeur et la famille concernée, puis contrôler la semaine suivante. |
+| Faire l’appel et traiter une pièce | Signaler une absence. Déposer une photo puis, après refus motivé, un PDF de remplacement. Vérifier la notification et la validation. |
+| Traiter les notes | Soumettre un relevé, le renvoyer avec un motif, le soumettre à nouveau puis le valider. Vérifier que la publication exige un compte Direction et que la famille ne voit le résultat qu’après publication. |
+| Imprimer et remettre | Imprimer un bulletin depuis le secrétariat habilité, enregistrer sa remise au tuteur et vérifier le compteur de la classe. |
+| Retirer un droit | Retirer le droit d’impression et vérifier que l’accès disparaît après actualisation et que le serveur refuse la lecture déléguée. Vérifier l’historique dans Personnel et accès. |
+
+La commande `bash scripts/test-pilote-local.sh` rejoue le circuit PostgreSQL des bulletins dans un conteneur Docker temporaire. Elle applique les migrations et utilise les données de test du dépôt. La recette web et la vérification sur téléphone se font dans les applications.
