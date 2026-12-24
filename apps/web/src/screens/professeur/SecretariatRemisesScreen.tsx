@@ -9,6 +9,14 @@ import { Button } from "../../components/ui/Button";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
 import { Field, Select } from "../../components/ui/Field";
 
+const LIBELLES_SUIVI = {
+  a_remettre: "À remettre",
+  remis: "Remis",
+  non_publie: "En attente de publication",
+} as const;
+
+type EtatRemise = keyof typeof LIBELLES_SUIVI;
+
 export function SecretariatRemisesScreen() {
   const acces = useProfilPersonnel();
   if (acces.isPending) return <p role="status">Chargement…</p>;
@@ -25,6 +33,7 @@ function RemisesBulletins() {
   const queryClient = useQueryClient();
   const [periodeId, setPeriodeId] = useState("");
   const [classeId, setClasseId] = useState("");
+  const [filtre, setFiltre] = useState<EtatRemise | "tous">("tous");
   const periodes = usePeriodes(client);
   const classes = useQuery({ queryKey: ["classes"], queryFn: () => getClasses(client) });
   const periode = periodes.data?.find(({ id }) => id === periodeId);
@@ -35,6 +44,14 @@ function RemisesBulletins() {
     queryFn: () => getListeRemisesSecretariat(client, periodeId, classeId),
     enabled: Boolean(periode && classe),
   });
+  const lignes = liste.data?.map((ligne) => {
+    const etat: EtatRemise = ligne.remis_le ? "remis" : ligne.bulletin_disponible ? "a_remettre" : "non_publie";
+    return { ...ligne, etat };
+  });
+  const effectifs = { a_remettre: 0, remis: 0, non_publie: 0 };
+  for (const ligne of lignes ?? []) effectifs[ligne.etat]++;
+  const lignesAffichees = lignes?.filter(({ etat }) => filtre === "tous" || etat === filtre);
+
   const modifier = useMutation({
     mutationFn: ({ inscription, destinataire }: { inscription: string; destinataire: "eleve" | "tuteur" | null }) =>
       destinataire ? enregistrerRemiseBulletin(client, periodeId, inscription, destinataire)
@@ -54,6 +71,7 @@ function RemisesBulletins() {
           <Select value={periodeId} disabled={modifier.isPending} onChange={(event) => {
             setPeriodeId(event.target.value);
             setClasseId("");
+            setFiltre("tous");
             modifier.reset();
           }}>
             <option value="">Choisir une période</option>
@@ -63,6 +81,7 @@ function RemisesBulletins() {
         <Field label="Classe">
           <Select value={classeId} disabled={!periode || modifier.isPending} onChange={(event) => {
             setClasseId(event.target.value);
+            setFiltre("tous");
             modifier.reset();
           }}>
             <option value="">Choisir une classe</option>
@@ -70,6 +89,19 @@ function RemisesBulletins() {
           </Select>
         </Field>
       </Card>
+      {periode && classe && liste.isSuccess && (
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <p role="status" className="text-sm text-slate-600">
+            {effectifs.a_remettre} à remettre · {effectifs.remis} remis · {effectifs.non_publie} en attente de publication
+          </p>
+          <Field label="État de la remise">
+            <Select value={filtre} onChange={(event) => setFiltre(event.target.value as EtatRemise | "tous")}>
+              <option value="tous">Tous les élèves</option>
+              {Object.entries(LIBELLES_SUIVI).map(([etat, libelle]) => <option key={etat} value={etat}>{libelle}</option>)}
+            </Select>
+          </Field>
+        </div>
+      )}
       {(periodes.isError || classes.isError || liste.isError) && (
         <p role="alert" className="text-sm text-red-700">Impossible de charger le suivi des remises.</p>
       )}
@@ -78,7 +110,10 @@ function RemisesBulletins() {
         <Card className="divide-y divide-slate-200 px-4">
           {liste.isPending && <p role="status" className="py-4 text-sm">Chargement…</p>}
           {liste.data?.length === 0 && <p className="py-4 text-sm">Aucun élève inscrit dans cette classe.</p>}
-          {liste.data?.map(({ inscription_id: inscription, nom, prenom, bulletin_disponible, destinataire, remis_le }) => {
+          {lignes?.length && lignesAffichees?.length === 0 ? (
+            <p className="py-4 text-sm">Aucun élève pour cet état.</p>
+          ) : null}
+          {lignesAffichees?.map(({ inscription_id: inscription, nom, prenom, bulletin_disponible, destinataire, remis_le }) => {
             return (
               <div key={inscription} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
