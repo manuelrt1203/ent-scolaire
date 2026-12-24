@@ -25,3 +25,9 @@ node scripts/recette/justificatifs-web.mjs
 ```
 
 La recette génère un PNG et un PDF de test. Elle vérifie les fichiers envoyés, l’ouverture des liens et les changements d’état côté parent et direction. Les échanges Supabase sont simulés. Pour tester le stockage réel et le sélecteur de fichiers Android, utiliser un établissement de test sur le téléphone. La variable `CHROMIUM_PATH` permet d’indiquer un autre emplacement de Chromium.
+
+## Vérifier Supabase Storage localement
+
+Démarrer Supabase en local avec `npx supabase start`. Renseigner `ENT_TEST_SUPABASE_ANON_KEY` et `ENT_TEST_SUPABASE_SERVICE_KEY` avec les clés du projet local, puis lancer `npx tsx scripts/test-justificatif-absence.mjs`. Le script utilise par défaut `http://127.0.0.1:54321` et les comptes de test de `supabase/seed.sql`.
+
+La recette vérifie les octets téléchargés à partir des liens signés et le refus d’accès pour un autre élève. Elle utilise la clé de service locale pour nettoyer les fichiers et l’absence qu’elle crée.

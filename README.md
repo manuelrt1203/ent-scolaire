@@ -61,10 +61,12 @@ npm run test:workflow
 
 Les scripts de sécurité distants (`test:workflow`, `test-cross-tenant-rls.mjs`,
 `test-invitations.mjs`, `test-notifications.mjs`, `test-ressources.mjs`,
-`test-m6-modules.mjs`, `test-justificatif-absence.mjs` et
+`test-m6-modules.mjs` et
 `test-register-etablissement.mjs`) exigent tous cette configuration explicite.
 Ils créent ou modifient des données; utilise exclusivement un projet Supabase
 jetable, jamais celui de production.
+
+La recette des justificatifs utilise une instance Supabase locale. [Voir la recette du lycée pilote](docs/recette-lycee-pilote.md#vérifier-supabase-storage-localement).
 
 ## État d'avancement
 
