@@ -1,3 +1,4 @@
+import { chargerBulletin } from "../../lib/chargerBulletin";
 import { HistoriqueChangementsClasse } from "./HistoriqueChangementsClasse";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,10 +14,7 @@ import {
   deleteInscription,
   getAnneeScolaireActive,
   getAnneesScolaires,
-  getBulletin,
   getElevesAvecBulletinClasse,
-  getDetailsBulletin,
-  getDecisionConseilPubliee,
   getEtablissement,
   buildBulletinHtml,
   buildBulletinsHtml,
@@ -187,33 +185,6 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
   });
   const disponibles = apercuBulletins.data?.filter(({ disponible }) => disponible).length ?? 0;
 
-  async function chargerBulletin(
-    inscription: Awaited<ReturnType<typeof getInscriptions>>[number],
-    periode: NonNullable<typeof periodeBulletin>,
-    etablissement: Awaited<ReturnType<typeof getEtablissement>> | null,
-    inclureDecision = true,
-  ): Promise<BulletinHtmlInput> {
-    const [lignes, details, decisionConseil] = await Promise.all([
-      getBulletin(client, inscription.eleve_id, periode.id),
-      getDetailsBulletin(client, inscription.eleve_id, periode.id),
-      inclureDecision ? getDecisionConseilPubliee(client, inscription.eleve_id, periode.id) : null,
-    ]);
-    const detailsClasse = details.filter((note) =>
-      note.releves_notes?.matiere_classe?.classes?.id === inscription.classe_id
-    );
-    const matieres = new Set(detailsClasse.map((note) => note.releves_notes?.matiere_classe_id));
-    return {
-      etablissementNom: etablissement?.nom ?? "",
-      presentationLycee: etablissement,
-      eleveNom: inscription.profiles?.nom ?? "",
-      elevePrenom: inscription.profiles?.prenom ?? "",
-      periodeNom: periode.nom,
-      lignes: lignes.filter((ligne) => ligne.matiere_classe_id != null && matieres.has(ligne.matiere_classe_id)),
-      details: detailsClasse,
-      decisionConseil,
-    };
-  }
-
   async function preparerDocument(action: () => Promise<void>) {
     setErreurBulletin("");
     setBilanImpression("");
@@ -231,7 +202,7 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
     if (!profile || !periodeBulletin || impressionEnCours || periodeBulletin.annee_scolaire_id !== inscription.annee_scolaire_id) return;
     await preparerDocument(() => imprimerBulletin(async () => {
       const etablissement = await getEtablissement(client, profile.etablissement_id);
-      const bulletin = await chargerBulletin(inscription, periodeBulletin, etablissement);
+      const bulletin = await chargerBulletin(client, inscription, periodeBulletin, etablissement);
       if (!bulletin.lignes.some(({ moyenne }) => moyenne != null)) throw new Error("Aucune note publiée pour cet élève sur cette période.");
       return buildBulletinHtml(bulletin);
     }));
@@ -254,7 +225,7 @@ export function InscriptionsScreen({ secretariat = false }: { secretariat?: bool
       const bulletins: BulletinHtmlInput[] = [];
       for (let debut = 0; debut < inscriptions.length; debut += 5) {
         const lot = await Promise.all(inscriptions.slice(debut, debut + 5).map((inscription) =>
-          chargerBulletin(inscription, periodeBulletin, etablissement, format === "impression")));
+          chargerBulletin(client, inscription, periodeBulletin, etablissement, format === "impression")));
         bulletins.push(...lot.filter((bulletin) => bulletin.lignes.some((ligne) => ligne.moyenne != null)));
       }
       if (!bulletins.length) throw new Error("Aucune note publiée pour cette classe sur cette période.");

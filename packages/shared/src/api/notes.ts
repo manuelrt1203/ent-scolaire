@@ -143,6 +143,11 @@ export async function publierReleve(client: EntSupabaseClient, releveId: string)
   if (error) throw error;
 }
 
+export async function attribuerImpressionBulletins(client: EntSupabaseClient, profilId: string, autorise: boolean) {
+  const { error } = await client.rpc("attribuer_impression_bulletins", { p_profil: profilId, p_autorise: autorise });
+  if (error) throw new Error(error.message);
+}
+
 export async function attribuerExamenReleves(client: EntSupabaseClient, profilId: string, autorise: boolean) {
   const { error } = await client.rpc("attribuer_examen_releves", { p_profil: profilId, p_autorise: autorise });
   if (error) throw new Error(error.message);

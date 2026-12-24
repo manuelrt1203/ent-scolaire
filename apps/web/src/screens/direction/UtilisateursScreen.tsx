@@ -1,7 +1,7 @@
 import { HistoriqueDelegations } from "./HistoriqueDelegations";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, attribuerExamenReleves, attribuerGestionEmploiDuTemps, attribuerGestionInscriptions, attribuerGestionLiensFamilles, attribuerGestionRemisesBulletins, inviteUser, updateProfile, type Role } from "@ent/shared";
+import { useAuth, getUtilisateurs, attribuerExamenJustificatifs, attribuerExamenReleves, attribuerImpressionBulletins, attribuerGestionEmploiDuTemps, attribuerGestionInscriptions, attribuerGestionLiensFamilles, attribuerGestionRemisesBulletins, inviteUser, updateProfile, type Role } from "@ent/shared";
 import { Button } from "../../components/ui/Button";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
 import { Field, Input, Select } from "../../components/ui/Field";
@@ -95,6 +95,14 @@ export function UtilisateursScreen() {
     ]),
   });
 
+  const delegationImpression = useMutation({
+    mutationFn: ({ id, autorise }: { id: string; autorise: boolean }) => attribuerImpressionBulletins(client, id, autorise),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["utilisateurs"] }),
+      queryClient.invalidateQueries({ queryKey: ["historique-delegations"] }),
+    ]),
+  });
+
   function resetForm() {
     setEditingId(null);
     setNom("");
@@ -171,6 +179,7 @@ export function UtilisateursScreen() {
         </p>
       )}
 
+      {delegationImpression.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationImpression.error.message}</p>}
       {delegationReleves.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationReleves.error.message}</p>}
       {delegationRemises.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationRemises.error.message}</p>}
       {delegationFamilles.isError && <p role="alert" className="mb-4 text-sm text-red-700">{delegationFamilles.error.message}</p>}
@@ -192,6 +201,7 @@ export function UtilisateursScreen() {
                 <th className="px-4 py-2">Liens parents-élèves</th>
                 <th className="px-4 py-2">Remise des bulletins</th>
                 <th className="px-4 py-2">Examen des relevés</th>
+                <th className="px-4 py-2">Impression des bulletins</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -265,6 +275,17 @@ export function UtilisateursScreen() {
                           aria-label={`Examen des relevés pour ${u.prenom} ${u.nom}`}
                           onChange={(event) => delegationReleves.mutate({ id: u.id, autorise: event.target.checked })} />
                         {u.peut_examiner_releves && u.actif ? "Autorisé" : "Sans accès"}
+                      </label>
+                    ) : u.role === "direction" ? "Autorisé par le rôle" : "—"}
+                  </td>
+                  <td className="px-4 py-2">
+                    {u.role === "professeur" ? (
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={Boolean(u.peut_imprimer_bulletins)}
+                          disabled={delegationImpression.isPending || (!u.actif && !u.peut_imprimer_bulletins)}
+                          aria-label={`Impression des bulletins pour ${u.prenom} ${u.nom}`}
+                          onChange={(event) => delegationImpression.mutate({ id: u.id, autorise: event.target.checked })} />
+                        {u.peut_imprimer_bulletins && u.actif ? "Autorisé" : "Sans accès"}
                       </label>
                     ) : u.role === "direction" ? "Autorisé par le rôle" : "—"}
                   </td>

@@ -7,6 +7,7 @@ import { Card } from "../../components/ui/Card";
 const TAILLE_PAGE = 20;
 const DROITS: Record<string, string> = {
   examen_releves: "Examen des relevés",
+  impression_bulletins: "Impression des bulletins",
   justificatifs: "Examen des justificatifs",
   planning: "Gestion du planning",
   inscriptions: "Gestion des inscriptions",
