@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useIsMutating } from "@tanstack/react-query";
 import { aDesEvaluationsLycee, EvaluationsLycee } from "../../components/EvaluationsLycee";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   useAuth,
   useReleveById,
@@ -18,14 +18,16 @@ import { Card, PageHeader } from "../../components/ui/Card";
 import { Textarea } from "../../components/ui/Field";
 import { IconArrowLeft } from "../../components/icons";
 
-export function ReleveReviewScreen() {
+export function ReleveReviewScreen({ delegue = false }: { delegue?: boolean }) {
   const { id } = useParams<{ id: string }>();
   const { search } = useLocation();
+  const navigate = useNavigate();
   const { client } = useAuth();
 
   const releveQuery = useReleveById(client, id ?? null);
   const releve = releveQuery.data;
-  const notesQuery = useNotesForReleve(client, id ?? null);
+  const examinable = releve?.statut === "soumise" || releve?.statut === "validee";
+  const notesQuery = useNotesForReleve(client, !delegue || examinable ? id ?? null : null);
   const updateNote = useUpdateNoteValeur(client, id ?? null);
   const valider = useValiderReleve(client);
   const rejeter = useRejeterReleve(client);
@@ -53,7 +55,7 @@ export function ReleveReviewScreen() {
 
   const retour = (
     <Link
-      to={{ pathname: "/direction/releves", search }}
+      to={{ pathname: delegue ? "/professeur/releves" : "/direction/releves", search }}
       className="mb-4 inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-ent-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
     >
       <IconArrowLeft className="size-4" aria-hidden="true" />
@@ -65,7 +67,7 @@ export function ReleveReviewScreen() {
     return (
       <div className="max-w-3xl">
         {retour}
-        {releveQuery.isError ? (
+        {releveQuery.isError || releveQuery.isSuccess ? (
           <p role="alert" className="text-sm text-red-700">Impossible de charger ce relevé.</p>
         ) : (
           <p role="status" className="text-sm text-slate-600">Chargement du relevé…</p>
@@ -73,6 +75,8 @@ export function ReleveReviewScreen() {
       </div>
     );
   }
+
+  if (delegue && !examinable) return <>{retour}<p>Ce relevé n’est plus à examiner.</p></>;
 
   const isSoumise = releve.statut === "soumise";
   const isValidee = releve.statut === "validee";
@@ -108,12 +112,12 @@ export function ReleveReviewScreen() {
                 {evaluationsLycee && (
                   <td className="px-4 py-2">
                     {aDesEvaluationsLycee(n) && (
-                      <EvaluationsLycee key={n.updated_at} note={n} editable={isSoumise} disabled={transitionEnCours} complete />
+                      <EvaluationsLycee key={n.updated_at} note={n} editable={isSoumise && !delegue} disabled={transitionEnCours} complete />
                     )}
                   </td>
                 )}
                 <td className="px-4 py-2">
-                  {aDesEvaluationsLycee(n) ? (n.valeur ?? "—") : <input
+                  {(delegue || aDesEvaluationsLycee(n)) ? (n.valeur ?? "—") : <input
                     type="number"
                     min="0"
                     max="20"
@@ -135,7 +139,7 @@ export function ReleveReviewScreen() {
         </table>
       </Card>
 
-      {isSoumise && (
+      {(isSoumise || (delegue && isValidee)) && (
         <div className="space-y-3">
           <Textarea
             value={commentaire}
@@ -144,17 +148,21 @@ export function ReleveReviewScreen() {
             rows={2}
           />
           <div className="flex gap-3">
-            <Button
+            {isSoumise && <Button
               onClick={() => valider.mutate({ releveId: releve.id, commentaire: commentaire || undefined })}
               disabled={transitionEnCours || enregistrementEvaluations || enregistrementNotes || !notesQuery.isSuccess || notes.some((note) => aDesEvaluationsLycee(note) && note.valeur === null)}
             >
               Valider
-            </Button>
+            </Button>}
             <Button
               variant="danger-outline"
               onClick={() => {
                 if (!commentaire.trim()) return;
-                rejeter.mutate({ releveId: releve.id, commentaire });
+                rejeter.mutate({ releveId: releve.id, commentaire }, {
+                  onSuccess: () => {
+                    if (delegue) navigate({ pathname: "/professeur/releves", search }, { replace: true });
+                  },
+                });
               }}
               disabled={transitionEnCours || enregistrementEvaluations || enregistrementNotes || !commentaire.trim()}
             >
@@ -164,7 +172,7 @@ export function ReleveReviewScreen() {
         </div>
       )}
 
-      {isValidee && (
+      {isValidee && !delegue && (
         <Button variant="success" onClick={() => publier.mutate(releve.id)} disabled={publier.isPending}>
           Publier aux élèves et parents
         </Button>

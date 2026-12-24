@@ -3,7 +3,7 @@ import { useAuth, useRelevesForDirection, getStatutLabel, libelleClasse } from "
 import { SuiviRelevesClasse } from "../../components/SuiviRelevesClasse";
 import { Card, EmptyState, PageHeader } from "../../components/ui/Card";
 
-export function RelevesAValiderScreen() {
+export function RelevesAValiderScreen({ delegue = false }: { delegue?: boolean }) {
   const { client } = useAuth();
   const [filtres, setFiltres] = useSearchParams();
   const periode = filtres.get("periode");
@@ -20,14 +20,14 @@ export function RelevesAValiderScreen() {
   const options = [
     { valeur: "", libelle: "Tous", total: releves.length },
     { valeur: "soumise", libelle: "À valider", total: releves.filter(({ statut }) => statut === "soumise").length },
-    { valeur: "validee", libelle: "À publier", total: releves.filter(({ statut }) => statut === "validee").length },
+    { valeur: "validee", libelle: delegue ? "Validés" : "À publier", total: releves.filter(({ statut }) => statut === "validee").length },
   ];
 
   return (
     <div className="max-w-5xl">
-      <PageHeader title="Relevés à examiner" description="Valider et publier les relevés de notes." />
+      <PageHeader title="Relevés à examiner" description={delegue ? "Valider les relevés ou les renvoyer pour correction." : "Valider et publier les relevés de notes."} />
 
-      <SuiviRelevesClasse />
+      {!delegue && <SuiviRelevesClasse />}
       <h2 className="mb-3 text-lg font-semibold text-midnight-ink">Relevés en attente de traitement</h2>
       <div role="group" aria-label="Statut des relevés" className="mb-3 flex flex-wrap gap-2">
         {options.map(({ valeur, libelle, total }) => (
@@ -73,7 +73,7 @@ export function RelevesAValiderScreen() {
                   <td className="px-4 py-2 text-slate-500">{r.periodes?.nom}</td>
                   <td className="px-4 py-2 text-slate-500">{getStatutLabel(r.statut)}</td>
                   <td className="px-4 py-2 text-right">
-                    <Link to={{ pathname: `/direction/releves/${r.id}`, search: filtres.toString() }} className="text-sm font-medium text-ent-accent underline">
+                    <Link to={{ pathname: `/${delegue ? "professeur" : "direction"}/releves/${r.id}`, search: filtres.toString() }} className="text-sm font-medium text-ent-accent underline">
                       Examiner
                     </Link>
                   </td>

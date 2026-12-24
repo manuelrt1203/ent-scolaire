@@ -1100,6 +1100,7 @@ export type Database = {
           id: string
           nom: string
           peut_examiner_justificatifs: boolean
+          peut_examiner_releves: boolean
           peut_gerer_emploi_du_temps: boolean
           peut_gerer_inscriptions: boolean
           peut_gerer_liens_familles: boolean
@@ -1109,6 +1110,7 @@ export type Database = {
         }
         Insert: {
           peut_examiner_justificatifs?: boolean
+          peut_examiner_releves?: boolean
           peut_gerer_emploi_du_temps?: boolean
           peut_gerer_inscriptions?: boolean
           peut_gerer_liens_familles?: boolean
@@ -1124,6 +1126,7 @@ export type Database = {
         }
         Update: {
           peut_examiner_justificatifs?: boolean
+          peut_examiner_releves?: boolean
           peut_gerer_emploi_du_temps?: boolean
           peut_gerer_inscriptions?: boolean
           peut_gerer_liens_familles?: boolean
@@ -1431,6 +1434,7 @@ export type Database = {
       }
     }
     Functions: {
+      attribuer_examen_releves: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
       attribuer_gestion_remises_bulletins: { Args: { p_profil: string; p_autorise: boolean }; Returns: undefined }
       liste_remises_secretariat: {
         Args: { p_periode: string; p_classe: string }

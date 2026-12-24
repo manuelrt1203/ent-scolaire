@@ -70,6 +70,9 @@ const SecretariatLiensFamillesScreen = lazy(() =>
 const SecretariatRemisesScreen = lazy(() =>
   import("./screens/professeur/SecretariatRemisesScreen").then((m) => ({ default: m.SecretariatRemisesScreen })),
 );
+const ExamenRelevesLayout = lazy(() =>
+  import("./screens/professeur/ExamenRelevesLayout").then((m) => ({ default: m.ExamenRelevesLayout })),
+);
 const MonEmploiDuTempsScreen = lazy(() =>
   import("./screens/professeur/MonEmploiDuTempsScreen").then((m) => ({ default: m.MonEmploiDuTempsScreen })),
 );
@@ -220,6 +223,10 @@ export function App() {
             <Route path="inscriptions" element={<SecretariatInscriptionsScreen />} />
             <Route path="liens-familles" element={<SecretariatLiensFamillesScreen />} />
             <Route path="remises-bulletins" element={<SecretariatRemisesScreen />} />
+            <Route path="releves" element={<ExamenRelevesLayout />}>
+              <Route index element={<RelevesAValiderScreen delegue />} />
+              <Route path=":id" element={<ReleveReviewScreen delegue />} />
+            </Route>
             <Route path="saisie" element={<SaisieNotesScreen />} />
             <Route path="emploi-du-temps" element={<MonEmploiDuTempsScreen />} />
             <Route path="gestion-emploi-du-temps" element={<GestionEmploiDuTempsScreen />} />

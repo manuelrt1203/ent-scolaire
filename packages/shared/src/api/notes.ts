@@ -143,6 +143,11 @@ export async function publierReleve(client: EntSupabaseClient, releveId: string)
   if (error) throw error;
 }
 
+export async function attribuerExamenReleves(client: EntSupabaseClient, profilId: string, autorise: boolean) {
+  const { error } = await client.rpc("attribuer_examen_releves", { p_profil: profilId, p_autorise: autorise });
+  if (error) throw new Error(error.message);
+}
+
 /** File des relevés à examiner par la direction, avec libellés matière/classe/période. */
 export async function getRelevesForDirection(client: EntSupabaseClient, statuts?: ReleveNotes["statut"][]) {
   let query = client
