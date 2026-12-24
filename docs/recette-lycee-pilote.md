@@ -12,4 +12,4 @@ Utiliser un établissement de test et des comptes fictifs. Relever pour chaque �
 | Imprimer et remettre | Imprimer un bulletin depuis le secrétariat habilité, enregistrer sa remise au tuteur et vérifier le compteur de la classe. |
 | Retirer un droit | Retirer le droit d’impression et vérifier que l’accès disparaît après actualisation et que le serveur refuse la lecture déléguée. Vérifier l’historique dans Personnel et accès. |
 
-La commande `bash scripts/test-pilote-local.sh` rejoue le circuit PostgreSQL des bulletins dans un conteneur Docker temporaire. Elle applique les migrations et utilise les données de test du dépôt. La recette web et la vérification sur téléphone se font dans les applications.
+La commande `bash scripts/test-pilote-local.sh` rejoue les circuits PostgreSQL des bulletins, du planning, de l’appel et des justificatifs dans un conteneur Docker temporaire. Elle applique les migrations et utilise les données de test du dépôt. Les pièces sont représentées par des objets fictifs dans ce test. La recette web et la vérification sur téléphone se font dans les applications.
